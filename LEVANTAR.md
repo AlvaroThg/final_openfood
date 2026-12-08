@@ -88,4 +88,5 @@ bash scripts/probar_e2e.sh        # unos 15 s una vez levantado
 | `docker compose up` pide variables | Falta el `.env`: ejecuta `python scripts/init_env.py`. |
 | Al recargar la página se cierra la sesión | Tu navegador rechaza cookies `Secure` en `http://`. Pon `COOKIE_SEGURA=false` en `.env` y ejecuta `docker compose up -d auth_service`. |
 | *Predecir* dice que no hay un modelo activo | Falta el primer entrenamiento, o el modelo no aprobó la política de calidad (ver **Modelos**). |
+| `probar_e2e.sh` dice que el puerto ya está en uso | Otro programa usa el 3100: `PUERTO_E2E=3200 bash scripts/probar_e2e.sh`. |
 | El entrenamiento falla por memoria | El trabajador tiene un límite de 4 GB. Dale más memoria a Docker Desktop (Settings → Resources). |
