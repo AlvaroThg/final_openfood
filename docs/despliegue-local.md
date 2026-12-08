@@ -49,14 +49,23 @@ Un respaldo de PostgreSQL lo incluye todo: usuarios, productos, predicciones, mo
 
 Límites de memoria definidos en `docker-compose.yml`:
 
-| Servicio | Límite | Por qué |
-|---|---|---|
-| `postgres` | 1 GB | Inserciones masivas de la carga inicial |
-| `auth_service` | 256 MB | Solo cuentas y tokens |
-| `ia_backend` | 768 MB | Un modelo en memoria (LightGBM ocupa 5,9 MB en disco) |
-| `retrain_api` | 2 GB | Lee y valida un CSV de hasta 64 MB con pandas |
-| `retrain_trabajador` | 4 GB | Entrena con todas las filas de la base |
-| `frontend` | 512 MB | Next.js en modo producción |
+| Servicio | Límite | Pico medido | Por qué |
+|---|---|---|---|
+| `postgres` | 1 GB | 187 MB | Inserciones masivas de la carga inicial |
+| `auth_service` | 256 MB | 52 MB | Solo cuentas y tokens |
+| `ia_backend` | 768 MB | 171 MB | Un modelo en memoria (LightGBM ocupa 5,9 MB en disco) |
+| `retrain_api` | 2 GB | 531 MB | Lee y valida un CSV de hasta 64 MB con pandas |
+| `retrain_trabajador` | 4 GB | 424 MB | Entrena con todas las filas de la base |
+| `frontend` | 512 MB | 83 MB | Next.js en modo producción |
+
+**Cómo se midió (08/12/2026).** En un sistema aparte (`-p nutriscore_e2e`), con `docker stats` cada 2 a 3 segundos, mientras se hacía la demo completa:
+
+- carga de `01_carga_inicial.csv`: 247.684 filas en 31,6 s;
+- carga de `02_carga_nueva.csv`: 6.000 filas en 1,3 s;
+- entrenamiento de LightGBM con las 252.684 filas, más evaluación, guardado y activación: 44,5 s;
+- 50 predicciones.
+
+El pico más alto respecto del límite es el de `retrain_api` al validar el CSV inicial: 26 %. Los límites no se bajaron por dos motivos. El muestreo cada 2 o 3 segundos puede perder picos cortos, y un CSV más grande (hasta 64 MB) o más datos de entrenamiento suben el consumo.
 
 Si el trabajador se queda sin memoria, muere solo ese contenedor: la predicción sigue funcionando y, al reiniciarse, el entrenamiento en curso se marca como fallido (no tiene latido reciente).
 
