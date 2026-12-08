@@ -238,6 +238,29 @@ def test_flujo_de_la_demo(cliente: httpx.Client, admin: dict[str, str]) -> None:
     assert resumen["predicciones_con_real"] == 1
     assert resumen["filas_para_entrenar"] == FILAS_INICIALES + 101
 
+    # 10. Un usuario común no administra, aunque conozca las rutas.
+    for metodo, ruta in (
+        ("POST", "/api/entrenamiento/cargas?nombre_archivo=x.csv"),
+        ("POST", "/api/entrenamiento/entrenamientos"),
+        ("GET", "/api/entrenamiento/datos/resumen"),
+        ("GET", "/api/ia/admin/modelos"),
+        ("POST", f"/api/ia/admin/modelos/{modelo_id}/activar"),
+    ):
+        respuesta = cliente.request(metodo, ruta, headers=ana)
+        assert respuesta.status_code == 403, ruta
+        assert respuesta.json()["error"]["codigo"] == "SIN_PERMISO"
+
+    # 11. Opciones de entrenamiento fuera de rango: se rechazan antes de encolar.
+    fuera_de_rango = cliente.post(
+        "/api/entrenamiento/entrenamientos",
+        json={"algoritmo": "arbol_decision", "hiperparametros": {"profundidad_maxima": 500}},
+        headers=admin,
+    )
+    assert fuera_de_rango.status_code == 422
+    assert fuera_de_rango.json()["error"]["codigo"] == "OPCIONES_INVALIDAS"
+    entrenamientos = cliente.get("/api/entrenamiento/entrenamientos", headers=admin).json()
+    assert len(entrenamientos) == 1
+
 
 def _esperar_entrenamiento(cliente: httpx.Client, admin: dict[str, str], id_: int) -> Any:
     limite = time.monotonic() + ESPERA_ENTRENAMIENTO_S
