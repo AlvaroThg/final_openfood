@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict oVZcZZYl0POfNCMHyjnzsw5836IrO6hqdAXq6c0npWSeg2UagPxXecq90uhtSAF
+\restrict nutriscoreesquema
 
 -- Dumped from database version 16.14
 -- Dumped by pg_dump version 16.14
@@ -1330,5 +1330,5 @@ GRANT SELECT(actualizado_en) ON TABLE public.usuarios TO lector;
 -- PostgreSQL database dump complete
 --
 
-\unrestrict oVZcZZYl0POfNCMHyjnzsw5836IrO6hqdAXq6c0npWSeg2UagPxXecq90uhtSAF
+\unrestrict nutriscoreesquema
 

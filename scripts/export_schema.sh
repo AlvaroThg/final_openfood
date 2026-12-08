@@ -38,7 +38,10 @@ $COMPOSE exec -T postgres psql -U postgres -qc "CREATE DATABASE $DB OWNER app_mi
 mkdir -p docs/database
 # --schema-only: sin datos. --no-owner y --no-privileges se omiten a propósito, porque los
 # dueños, los permisos y las políticas RLS forman parte del diseño que se quiere documentar.
+# --restrict-key fija: pg_dump genera una clave aleatoria en cada volcado, y el archivo cambiaría
+# siempre aunque el esquema no. La clave solo protege al restaurar volcados de servidores no
+# confiables con psql; este archivo es documentación generada aquí mismo.
 $COMPOSE exec -T postgres pg_dump -U postgres -d "$DB" --schema-only \
-    > docs/database/schema.sql
+    --restrict-key=nutriscoreesquema > docs/database/schema.sql
 
 echo "Generado docs/database/schema.sql ($(wc -l < docs/database/schema.sql) líneas)"
