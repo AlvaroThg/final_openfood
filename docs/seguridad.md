@@ -4,55 +4,60 @@
 
 | Activo | Amenaza | Controles |
 |---|---|---|
-| Cuentas | Fuerza bruta y enumeración | argon2id; rate limit en login (5/min por email, 20/min por IP) y en registro (10/h por IP); error genérico en el login; verificación ficticia cuando el email no existe |
-| Sesiones | Robo del token (XSS, filtración) | Access token de 15 min solo en memoria; refresh opaco en cookie `httpOnly; SameSite=Strict; Path=/auth; Secure`; rotación en cada uso; reuso → se revoca la familia |
-| Clave de firma | Falsificar tokens | RSA de 3072 bits generada dentro del volumen `jwt_keys`, montada **solo** en `auth_service` y en solo lectura; los demás servicios solo tienen la clave pública (JWKS) |
-| Historial de predicciones | Ver datos de otro usuario | Filtro explícito por usuario + RLS forzada (`FORCE ROW LEVEL SECURITY`) |
-| Modelos | Artefacto manipulado (pickle → ejecución de código) | SHA-256 verificado **antes** de `joblib.load`, dependencias exactas, golden; volumen en solo lectura para `ia_backend` |
-| Activación | Activar un modelo no aprobado | Solo `ia_backend` activa; un trigger en la base impide a cualquier otro rol pasar un modelo a `active`/`archived`; el endpoint interno exige un token de servicio con audiencia `nutriscore-internal` y un cliente permitido |
-| Base de datos | Acceso directo o servicio comprometido | Sin puerto publicado; red interna; un usuario por servicio sin `SUPERUSER`/`BYPASSRLS` y sin ser dueño de ninguna tabla; nadie tiene `DELETE` |
-| Secretos | Filtración por Git o por logs | `.env` generado (en `.gitignore`); logs sin tokens ni contraseñas (y redacción de seguridad); los errores no reflejan la entrada recibida |
+| Cuentas | Fuerza bruta y enumeración | argon2id; límite de intentos de inicio de sesión (5 por minuto por email y 20 por IP) y de registro (10 por hora por IP); mismo error si el email no existe o la contraseña es incorrecta; se calcula un hash ficticio cuando el email no existe para que el tiempo de respuesta no lo delate |
+| Sesiones | Robo del token (XSS, filtración) | Token de acceso de 15 minutos guardado solo en memoria; token de renovación opaco en una cookie `httpOnly; SameSite=Strict; Secure` limitada a la ruta de autenticación; cambia en cada renovación; si alguien reutiliza uno viejo se cierra toda la sesión |
+| Clave de firma | Falsificar tokens | RSA de 3072 bits creada dentro del volumen `claves_jwt`, que solo monta `auth_service`; los demás servicios solo tienen la clave pública (JWKS) |
+| Predicciones | Ver o cambiar las de otro usuario | Filtro explícito por usuario en el código y RLS forzada (`FORCE ROW LEVEL SECURITY`); un id ajeno responde 404, no 403, para no revelar que existe |
+| Datos cargados | CSV malicioso o enorme | Solo un admin puede cargar; máximo 64 MB; cada celda se lee como texto y se valida; la base repite las reglas con `CHECK` |
+| Modelos | Archivo manipulado (joblib ejecuta código al cargar) | SHA-256 verificado **antes** de deserializar, versiones exactas de las librerías y muestra de control; un modelo ya evaluado no se puede modificar (trigger) |
+| Activación | Activar un modelo no aprobado | Solo `ia_backend` activa; un trigger impide a cualquier otro usuario de base pasar un modelo a `activo` o `archivado`; el endpoint interno exige un token de servicio con audiencia `nutriscore-interno` y un cliente permitido |
+| Base de datos | Acceso directo o servicio comprometido | Sin puerto publicado (salvo `visor_bd`, opcional y solo en `127.0.0.1`); red interna; un usuario por servicio sin `SUPERUSER` ni `BYPASSRLS` y sin ser dueño de ninguna tabla; ningún servicio tiene `DELETE` sobre productos; la auditoría de modelos la escribe solo un trigger |
+| Secretos | Filtración por Git o por los registros | `.env` generado por `init_env.py` y en `.gitignore`; los registros reemplazan cualquier campo con nombre de secreto (contraseña, token, cookie, clave privada); los errores no repiten lo que se recibió |
 
 ## JWT
 
 | Tipo | Contenido | Duración |
 |---|---|---|
-| Access token de usuario | `iss=nutriscore-auth`, `aud=nutriscore-api`, `sub`, `role` (`user`/`admin`), `iat`, `exp`, `jti`; header con `kid` | 15 min |
-| Token de servicio | `aud=nutriscore-internal`, `role=service`, `sub=<client_id>` | 5 min |
+| Token de acceso | `iss=nutriscore-autenticacion`, `aud=nutriscore-api`, `sub`, `rol` (`usuario` o `admin`), `iat`, `exp`, `jti`; cabecera con `kid` | 15 min |
+| Token de servicio | `aud=nutriscore-interno`, `rol=servicio`, `sub=<cliente>` | 5 min |
 
-**Verificación (`svc_common.tokens.decode_token`, igual en todos los servicios):**
+**Verificación (`comun/tokens.py`, `verificar_token`, igual en todos los servicios):**
 
-- **Algoritmo:** exactamente RS256. Se rechazan `alg=none` y HS256 firmado con la clave pública como secreto (confusión de algoritmo).
-- **Firma y `kid`:** la firma se verifica con la clave correspondiente al `kid` del header.
-- **Claims obligatorios:** deben estar presentes y `iss`/`aud` deben coincidir.
-- **Rol y audiencia:** el rol debe corresponder a la audiencia; un token de usuario no sirve en `/internal` y uno de servicio no sirve en la API.
+- **Algoritmo:** exactamente RS256. Se rechazan `alg=none` y HS256 firmado con la clave pública como secreto (ataque de confusión de algoritmo).
+- **Firma y `kid`:** la firma se verifica con la clave del `kid` de la cabecera.
+- **Campos obligatorios:** `iss`, `aud`, `sub`, `iat`, `exp` y `jti`; `iss` y `aud` deben coincidir.
+- **Rol y audiencia:** el rol debe corresponder a la audiencia. Un token de persona no sirve en `/interno` y uno de servicio no sirve en la API pública.
 
-**JWKS:**
+Las pruebas de [tests/comun/test_tokens.py](../tests/comun/test_tokens.py) cubren cada uno de estos rechazos.
 
-- se cachea 5 minutos;
-- se vuelve a pedir ante un `kid` desconocido (rotación de claves), como máximo una vez cada 10 s;
-- si `auth_service` está caído, se usa la caché hasta 1 hora; después se responde 503 `AUTH_UNAVAILABLE`.
+**JWKS (`comun/jwks.py`):**
+
+- se guarda en caché 5 minutos;
+- ante un `kid` desconocido se vuelve a pedir (rotación de claves), como máximo una vez cada 10 s;
+- si `auth_service` está caído, se usan las claves guardadas hasta 1 hora; después se responde 503 `AUTENTICACION_NO_DISPONIBLE`. Nunca se acepta un token sin verificar su firma.
 
 ## RLS: modelo de amenazas
 
-- **Contexto:** se fija por transacción con `set_config('app.user_id' | 'app.role' | 'app.request_id', …, true)`. El `true` hace que muera con la transacción, así que una conexión reutilizada del pool nunca hereda el usuario anterior (hay una prueba para esto).
-- **Contra qué protege:** errores del código, como una consulta sin filtro o un ID manipulado.
-- **Contra qué no protege:** un servicio comprometido, que puede fijar cualquier `app.user_id`. Ahí protegen los permisos mínimos: por ejemplo, `app_ia` no puede leer `users` ni modificar o borrar predicciones.
-- **Primera capa:** la autorización en la aplicación. El historial filtra por usuario explícitamente, y solo un admin puede pedir el de todos.
+- **Contexto:** `comun/base_datos.py` lo fija al abrir cada transacción con `set_config('app.usuario_id' | 'app.rol' | 'app.solicitud_id', …, true)`. El `true` hace que desaparezca al terminar la transacción, así que una conexión reutilizada nunca hereda el usuario anterior.
+- **Contra qué protege:** errores del código, como una consulta sin filtro o un id manipulado desde el navegador.
+- **Contra qué no protege:** un servicio comprometido, que puede fijar cualquier `app.usuario_id`. Ahí protegen los permisos mínimos: por ejemplo, `app_ia` no puede leer contraseñas ni sesiones, ni borrar productos, ni cambiar los nutrientes de una predicción.
+- **Primera capa:** la autorización en la aplicación. El historial filtra por usuario de forma explícita, y solo un admin puede pedir el de todos.
+
+Las pruebas de [tests/db/test_rls.py](../tests/db/test_rls.py) y [tests/db/test_privilegios.py](../tests/db/test_privilegios.py) se conectan con el usuario real de cada servicio y comprueban este aislamiento.
 
 ## Superficie expuesta
 
-- **Puertos:** solo `127.0.0.1:3000`, el frontend.
-- **Proxy:** reenvía una lista blanca de rutas. `/internal/*`, `/auth/token` y el JWKS no son accesibles desde el navegador; la prueba E2E lo verifica (404).
-- **Red interna `backend`:** tiene `internal: true`, así que los servicios no tienen salida a internet.
+- **Puertos:** `127.0.0.1:3000` (frontend) y, solo si se activa el perfil `visor`, `127.0.0.1:5433` para TablePlus con el usuario `lector`.
+- **Proxy:** reenvía una lista blanca de rutas (`frontend/next.config.ts`). `/interno/*` y `/auth/token-servicio` no son accesibles desde el navegador.
+- **Red `interna`:** tiene `internal: true`, así que los servicios no tienen salida a internet.
 - **Contenedores:** corren con un usuario sin privilegios (uid 10001 en Python, `node` en el frontend).
 
 ## Límites conocidos y aceptados
 
 | Límite | Consecuencia o mitigación |
 |---|---|
-| Rate limit en memoria | Se pierde al reiniciar y sirve para una sola réplica |
-| Rotación estricta del refresh token | Dos **pestañas** que refrescan a la vez cierran la sesión; dentro de una pestaña, el cliente serializa los refrescos |
-| `409 EMAIL_TAKEN` en el registro | Revela qué emails existen; se acepta por usabilidad y lo acota el rate limit |
+| Límite de peticiones en memoria | Se pierde al reiniciar y sirve para una sola réplica, que es como corre cada servicio |
+| Rotación estricta del token de renovación | Dos **pestañas** que renuevan a la vez cierran la sesión; dentro de una pestaña, el cliente hace una sola renovación a la vez |
+| `409 EMAIL_YA_REGISTRADO` en el registro | Revela qué emails existen; se acepta por usabilidad y lo acota el límite de registros |
 | HTTP sin TLS en localhost | Aceptable en local; para exponerlo en una red habría que poner TLS delante del frontend |
-| Sin rotación automática de la clave JWT | Manual: borrar el volumen `jwt_keys` y reiniciar, lo que cierra todas las sesiones |
+| Sin rotación automática de la clave JWT | Manual: borrar el volumen `claves_jwt` y reiniciar, lo que cierra todas las sesiones |
