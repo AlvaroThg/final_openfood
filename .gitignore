@@ -40,9 +40,19 @@ backups/
 # --- Notas privadas (no son parte del entregable) ---
 DEFENSA.md
 
+# --- Carpeta de entrega (copia generada por scripts/armar_entregables.sh) ---
+/entregables/
+
+# --- Videos (pesan cientos de MB; GitHub rechaza archivos > 100 MB) ---
+*.mkv
+*.mp4
+
 # --- SO / editores ---
 .DS_Store
 Thumbs.db
 .vscode/
 .idea/
 .qodo/
+
+# --- Salida del script de entrenamiento ejecutado a mano ---
+resultados/
