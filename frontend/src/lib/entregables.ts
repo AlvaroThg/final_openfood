@@ -189,7 +189,7 @@ export const ENTREGABLES: Entregable[] = [
     slug: "base-de-datos",
     numero: 5,
     titulo: "Diagrama de la base de datos",
-    resumen: "9 tablas en PostgreSQL, en tres áreas: cuentas, datos y modelos. Todo vive en la base, nada en archivos.",
+    resumen: "8 tablas en PostgreSQL, en tres áreas: cuentas, datos y modelos. Todo vive en la base, nada en archivos.",
     icono: "base",
     especial: "diagrama-base",
     secciones: [
