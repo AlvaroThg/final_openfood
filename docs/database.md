@@ -1,95 +1,183 @@
 # Base de datos
 
-PostgreSQL 16. El esquema se crea y evoluciona con **Alembic**:
+PostgreSQL 16. La base **empieza vacía**: el primer dato entra cuando el admin sube un CSV desde la interfaz. El esquema se crea con **Alembic**:
 
 | Ubicación | Contenido |
 |---|---|
-| `db/initdb/00_roles.sh` | Solo los roles. Corre una vez, con el volumen vacío. |
-| `db/migrations/versions/0001_schema.py` | Tablas, restricciones e integridad del ciclo de vida del modelo |
-| `db/migrations/versions/0002_security.py` | Permisos, RLS y guardia de roles |
+| `db/initdb/00_roles.sh` | Solo los usuarios de base. Corre una vez, con el volumen vacío. |
+| `db/migrations/versions/0001_esquema.py` | Tablas, restricciones, triggers e integridad del ciclo de vida del modelo |
+| `db/migrations/versions/0002_seguridad.py` | Permisos, RLS y guardia de quién cambia el estado de un modelo |
+
+## Diagrama
+
+Ocho tablas en tres áreas. La misma información está en la página [/entregables/base-de-datos](http://localhost:3000/entregables/base-de-datos) de la aplicación.
+
+```mermaid
+erDiagram
+    usuarios ||--o{ sesiones : "inicia"
+    usuarios ||--o{ cargas_csv : "sube"
+    usuarios ||--o{ productos : "carga o predice"
+    usuarios ||--o{ entrenamientos : "pide"
+    cargas_csv ||--o{ productos : "aporta filas nuevas"
+    cargas_csv ||--o{ filas_rechazadas : "guarda el motivo"
+    entrenamientos ||--o| modelos : "produce"
+    modelos ||--o{ productos : "predijo"
+    modelos ||--o{ historial_modelos : "cambia de estado"
+
+    usuarios {
+        uuid id PK
+        text email UK "normalizado"
+        text nombre
+        text contrasena_hash "argon2id"
+        text rol "usuario | admin"
+        boolean activo
+    }
+    sesiones {
+        uuid id PK
+        uuid usuario_id FK
+        uuid familia_id "renovaciones de un mismo ingreso"
+        char64 token_hash UK "SHA-256, nunca el token"
+        timestamptz expira_en
+        text motivo_revocacion "rotada | cierre_sesion | reuso_detectado"
+    }
+    cargas_csv {
+        bigint id PK
+        uuid usuario_id FK
+        text nombre_archivo
+        char64 sha256_archivo
+        text estado "completada | rechazada"
+        int filas_enviadas "= nuevas + duplicadas + invalidas"
+        int filas_nuevas
+        int filas_duplicadas
+        int filas_invalidas
+    }
+    filas_rechazadas {
+        bigint id PK
+        bigint carga_id FK
+        int numero_fila "línea del archivo"
+        text codigo
+        text tipo "duplicada | invalida"
+        text motivo
+    }
+    productos {
+        bigint id PK
+        text origen "carga_csv | prediccion"
+        bigint carga_id FK
+        uuid usuario_id FK
+        text codigo "único por carga_csv"
+        float energia_kj "y 17 nutrientes más"
+        text grupo_alimento
+        char1 nutriscore_real "dato verdadero"
+        char1 nutriscore_ia "lo que predijo el modelo"
+        real confianza_ia
+        jsonb probabilidades_ia
+        bigint modelo_id FK
+    }
+    entrenamientos {
+        bigint id PK
+        uuid solicitado_por FK
+        text algoritmo
+        jsonb hiperparametros
+        text datos "todos | solo_csv"
+        text estado "en_cola | entrenando | terminado | fallido"
+        text etapa
+        timestamptz latido_en
+    }
+    modelos {
+        bigint id PK "la versión: v1, v2..."
+        bigint entrenamiento_id FK
+        text estado "candidato ... activo | archivado"
+        real f1_macro "validación"
+        jsonb metricas
+        jsonb decision_calidad
+        bytea archivo "el modelo (joblib)"
+        char64 archivo_sha256
+        jsonb muestra_control
+    }
+    historial_modelos {
+        bigint id PK
+        bigint modelo_id FK
+        text estado_anterior
+        text estado_nuevo
+        text usuario_bd
+        uuid usuario_id FK
+    }
+```
 
 ## Tablas
 
 | Tabla | Claves e invariantes | Quién escribe |
 |---|---|---|
-| `users` | email único y normalizado (`CHECK`); rol `user`/`admin` | `app_auth` |
-| `refresh_tokens` | `token_hash` único (SHA-256); `family_id`; motivo de revocación (`CHECK`); `replaced_by` solo en rotaciones | `app_auth` |
-| `datasets` | versión `vN` única; `sha256`; `row_count > 0`; inmutable (nadie tiene `UPDATE`) | `app_retrain` |
-| `model_versions` | versión semver única; FK a `datasets`; estado con `CHECK`; **un solo `active`** (índice único parcial); evaluación completa para `approved`, `active` y `archived` (`CHECK`) | `app_retrain` (crear/evaluar), `app_ia` (solo `status`) |
-| `model_version_events` | Auditoría de cada cambio de estado: rol de BD, usuario y `request_id` | Solo el trigger (`SECURITY DEFINER`) |
-| `retrain_jobs` | Estado con `CHECK`; un solo `running` (índice único parcial); `failed` ⇒ `error` | `app_retrain` + RLS |
-| `predictions` | FK a `users` y a `model_versions(version)`; grado A–E; JSON objeto; índice `(user_id, created_at desc)`; inmutable | `app_ia` + RLS |
+| `usuarios` | email único y normalizado (`CHECK`); rol `usuario` o `admin` | `app_autenticacion` |
+| `sesiones` | `token_hash` único (SHA-256); `familia_id`; motivo de cierre (`CHECK`); `reemplazada_por` solo al rotar | `app_autenticacion` |
+| `cargas_csv` | `filas_enviadas = nuevas + duplicadas + inválidas` (`CHECK`); una carga rechazada lleva su error | `app_entrenamiento` |
+| `filas_rechazadas` | FK a `cargas_csv`; tipo `duplicada` o `invalida`; número de línea ≥ 2 | `app_entrenamiento` |
+| `productos` | rangos de cada nutriente y reglas de coherencia (`CHECK`); un código se carga por CSV **una sola vez** (índice único parcial); una fila de CSV trae el grado real y nunca el de la IA, una predicción trae el de la IA y el modelo exacto | `app_entrenamiento` (CSV), `app_ia` (predicciones y resultado real) |
+| `entrenamientos` | algoritmo, datos y estado con `CHECK`; **un solo `entrenando`** a la vez (índice único parcial); `fallido` ⇒ `error` | `app_entrenamiento` + RLS |
+| `modelos` | FK a `entrenamientos`; estado con `CHECK`; **un solo `activo`** (índice único parcial); un modelo aprobado o activo tiene archivo, hash, métricas, decisión y muestra de control (`CHECK`) | `app_entrenamiento` (crear y evaluar), `app_ia` (solo `estado`) |
+| `historial_modelos` | Auditoría de cada cambio de estado: usuario de base, usuario de la app y `solicitud_id` | Solo el trigger (`SECURITY DEFINER`) |
 
 ## Triggers
 
-- **`model_versions_integrity`:**
-  - una versión nueva nace en `candidate`;
-  - solo se permiten las transiciones de `nutriscore/lifecycle.py` (una prueba compara las 36 combinaciones con Python);
-  - la identidad de la versión y su evaluación son inmutables una vez cerrada.
-- **`model_versions_role_guard`:**
-  - solo `app_ia` puede poner un modelo en `active`/`archived`;
-  - solo `app_retrain` puede ponerlo en `evaluating`/`approved`/`rejected`.
-- **`model_versions_log_*`:** escriben `model_version_events`. Ningún servicio puede insertar ni falsificar eventos.
+- **`productos_proteger`:** un producto no se edita. La única excepción es escribir **una vez** el resultado real de una predicción.
+- **`modelos_integridad`:**
+  - un modelo nuevo empieza en `candidato`;
+  - solo se permiten estas transiciones: `candidato → evaluando → aprobado | rechazado`, `aprobado → activo` y `activo ⇄ archivado`;
+  - la identidad del modelo no cambia y, una vez evaluado, solo puede cambiar su estado.
+- **`modelos_quien_cambia_estado`:** solo `app_ia` pone un modelo en `activo` o `archivado`; solo `app_entrenamiento` lo pone en `evaluando`, `aprobado` o `rechazado`.
+- **`modelos_auditar_*`:** escriben `historial_modelos`. Ningún servicio puede insertar ni falsificar esa auditoría.
 
-## Roles y permisos
+## Usuarios de base y permisos
 
-| Tabla | `app_auth` | `app_ia` | `app_retrain` |
-|---|---|---|---|
-| `users`, `refresh_tokens` | S I U | — | — |
-| `datasets` | — | S | S I |
-| `model_versions` | — | S, U(`status`) | S I, U(`status` + evaluación) |
-| `model_version_events` | — | S | S |
-| `retrain_jobs` | — | — | S I U (RLS: admin/service) |
-| `predictions` | — | S I (RLS: propias, o todas si es admin) | — |
+| Tabla | `app_autenticacion` | `app_ia` | `app_entrenamiento` | `lector` |
+|---|---|---|---|---|
+| `usuarios` | S I U | S (`id`, `email`, `nombre`) | S (`id`, `email`, `nombre`) | S (sin `contrasena_hash`) |
+| `sesiones` | S I U | — | — | — |
+| `cargas_csv`, `filas_rechazadas` | — | — | S I | S |
+| `productos` | — | S I, U (solo el resultado real) — RLS | S I — RLS | S |
+| `entrenamientos` | — | — | S I U — RLS | S |
+| `modelos` | — | S, U (`estado`) | S I, U (evaluación y `estado`) | S |
+| `historial_modelos` | — | S | S | S |
 
-S = SELECT, I = INSERT, U = UPDATE. Nadie tiene `DELETE`: el historial no se borra.
+S = SELECT, I = INSERT, U = UPDATE. **Nadie tiene `DELETE`**: el historial no se borra.
 
-`app_migrator` es el dueño de todo y solo lo usa el contenedor `migrate`. Ningún rol es superusuario ni tiene `BYPASSRLS`. Las pruebas de `tests/db/test_privileges.py` verifican la matriz, incluidas las negaciones.
+RLS sobre `productos`: con `app_ia`, cada usuario ve y modifica solo sus predicciones (el admin las ve todas); con `app_entrenamiento`, solo un admin carga filas de CSV y solo un admin o el trabajador las leen.
+
+`app_migraciones` es el dueño de todo y solo lo usa el contenedor `migraciones`. Ningún usuario es superusuario ni tiene `BYPASSRLS`. Las pruebas de [tests/db/](../tests/db/) se conectan con cada usuario y verifican los permisos, la RLS, los triggers y las negaciones.
+
+## Ver la base con TablePlus
+
+```bash
+docker compose --profile visor up -d visor_bd
+```
+
+Conexión PostgreSQL a `127.0.0.1:5433`, base `nutriscore`, usuario `lector` y la contraseña `CLAVE_BD_LECTOR` del `.env`. `lector` solo lee y no ve contraseñas ni sesiones.
 
 ## Migraciones
 
 ```bash
-docker compose run --rm migrate                      # aplica las pendientes (también al levantar)
-# Desarrollo, contra la base de pruebas:
-cd db && MIGRATIONS_DATABASE_URL=postgresql://app_migrator:...@127.0.0.1:55432/<db> alembic upgrade head
+docker compose run --rm migraciones          # aplica las pendientes (también corre al levantar)
 ```
 
-- Cada migración tiene `downgrade`. `tests/db/test_migrations.py` prueba la secuencia `upgrade → downgrade base → upgrade`.
-- **Un cambio de esquema = una migración nueva.** Nunca se edita una migración ya aplicada, y no se corrige producción a mano.
-- Antes de aplicar una migración destructiva, se hace un backup (`scripts/backup_db.sh`).
+- Cada migración tiene `downgrade`. [tests/db/test_migraciones.py](../tests/db/test_migraciones.py) prueba `upgrade → downgrade → upgrade` y que el esquema quede igual.
+- **Un cambio de esquema = una migración nueva.** No se edita una migración ya aplicada en una base con datos, ni se corrige la base a mano. La reescritura de `0001` y `0002` para la versión 2 se explica en [ADR 0007](adr/0007-modelos-y-datos-en-la-base.md).
+- Antes de una migración destructiva se hace un respaldo (`scripts/backup_db.sh`).
 
-## Backups
+## Respaldos
 
 | Script | Qué hace |
 |---|---|
-| `scripts/backup_db.sh` | `pg_dump` en formato custom; luego verifica el archivo con `pg_restore --list` |
+| `scripts/backup_db.sh` | `pg_dump` en formato custom y verifica el archivo con `pg_restore --list` |
 | `scripts/restore_db.sh` | `pg_restore --clean --single-transaction`; pide confirmación |
 
-**Probado el 22/11/2026:**
+> El procedimiento de restauración se probó con el esquema de la versión 1 (22/11/2026). Con el esquema actual no se volvió a probar.
 
-1. Se hizo un backup y se vació la tabla.
-2. Se restauró el backup.
-3. Volvieron los datos, las 3 políticas RLS, `FORCE RLS`, los 4 triggers y el dueño `app_migrator`.
+## Esquema en SQL
 
-## Diagrama y generación del esquema
-
-- **Diagrama entidad relación:** `docs/diagramas/modelo-datos.excalidraw`. Se abre en https://excalidraw.com con *Open*, o con la extensión de Excalidraw en VS Code.
-- **Esquema completo en SQL:** `docs/database/schema.sql`, con tablas, índices, funciones, triggers, permisos y políticas RLS.
-
-Procedimiento para regenerar el esquema, que siempre sale de las migraciones y no de una base editada a mano:
+[docs/database/schema.sql](database/schema.sql) tiene el esquema completo: tablas, índices, funciones, triggers, permisos y políticas RLS. Siempre sale de las migraciones, no de una base editada a mano:
 
 ```bash
 bash scripts/export_schema.sh
 ```
 
-El script levanta un PostgreSQL efímero con los mismos roles que producción, aplica las migraciones de Alembic desde cero, vuelca el esquema con `pg_dump --schema-only` y borra la base temporal.
-
-Para crear la base de datos desde cero sin el script, basta con levantar el sistema, porque `postgres` crea los roles y el contenedor `migrate` aplica las migraciones:
-
-```bash
-docker compose up -d postgres migrate
-```
-
-## Documentación de la API (Swagger)
-
-`python scripts/export_openapi.py` genera en `docs/swagger/` la especificación OpenAPI de cada servicio y una página Swagger UI por servicio (`auth_service.html`, `ia_backend.html`, `retrain_service.html`), que se abre con doble clic.
+El script levanta un PostgreSQL efímero con los mismos usuarios que producción, aplica las migraciones desde cero, vuelca el esquema con `pg_dump --schema-only` y borra la base temporal.
