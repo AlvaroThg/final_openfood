@@ -61,7 +61,7 @@ Exactitud, precisión, recall y F1 por clase y macro, matriz de confusión y F1 
 | Paridad | Predice igual después de guardarlo y volver a cargarlo | Bloqueante |
 | F1 por grupo de alimento | ≥ 0,80 | Advertencia, no bloquea |
 
-**Por qué estos umbrales.** `qp-1` (F1 ≥ 0,80 y 0,70 por clase) resultó demasiado permisiva con los datos reales. En `qp-2`, el suelo de F1 queda en 0,90 porque el árbol de decisión, la línea base más simple, obtuvo 0,921: un modelo de producción debe ser al menos tan bueno como ella. El mínimo por clase (0,85) sale de la peor clase de esa línea base (precisión de B: 0,861). Un cambio de umbral crea una versión nueva de la política; cada modelo guarda con cuál fue evaluado.
+**Por qué estos umbrales.** `qp-1` (F1 ≥ 0,80 y 0,70 por clase) resultó demasiado permisiva con los datos reales. En `qp-2`, el suelo de F1 queda en 0,90 porque el árbol de decisión, la línea base más simple, obtuvo 0,921 en la versión 1 (0,920 con la carga inicial actual): un modelo de producción debe ser al menos tan bueno como ella. El mínimo por clase (0,85) sale de la peor clase de esa línea base (precisión de B: 0,861 en la versión 1 y 0,863 ahora). Un cambio de umbral crea una versión nueva de la política; cada modelo guarda con cuál fue evaluado.
 
 **Ningún modelo se aprueba por una sola métrica:** tiene que cumplir todos los criterios bloqueantes.
 
