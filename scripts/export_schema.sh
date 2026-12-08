@@ -18,6 +18,16 @@ PY=".venv/Scripts/python"
 [ -x "$PY" ] || PY=".venv/bin/python"
 ALEMBIC="${PY%python}alembic"
 
+# Si el PostgreSQL de prueba ya estaba levantado (por ejemplo, para correr pytest), se deja
+# levantado; si lo levanta este script, lo apaga. La base temporal se borra aunque algo falle.
+ya_estaba=$($COMPOSE ps --status running -q postgres 2>/dev/null || true)
+limpiar() {
+  $COMPOSE exec -T postgres psql -U postgres -qc "DROP DATABASE IF EXISTS $DB WITH (FORCE)" \
+    > /dev/null 2>&1 || true
+  [ -n "$ya_estaba" ] || $COMPOSE down
+}
+trap limpiar EXIT
+
 $COMPOSE up -d --wait
 $COMPOSE exec -T postgres psql -U postgres -qc "DROP DATABASE IF EXISTS $DB WITH (FORCE)"
 $COMPOSE exec -T postgres psql -U postgres -qc "CREATE DATABASE $DB OWNER app_migraciones"
@@ -31,6 +41,4 @@ mkdir -p docs/database
 $COMPOSE exec -T postgres pg_dump -U postgres -d "$DB" --schema-only \
     > docs/database/schema.sql
 
-$COMPOSE exec -T postgres psql -U postgres -qc "DROP DATABASE $DB WITH (FORCE)"
-$COMPOSE down
 echo "Generado docs/database/schema.sql ($(wc -l < docs/database/schema.sql) líneas)"
