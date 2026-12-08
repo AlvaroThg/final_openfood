@@ -43,7 +43,7 @@ pythonpath = [".", "services", "ml"]
 addopts = "-ra --strict-markers --import-mode=importlib"
 markers = [
     "slow: tarda más de unos segundos (se puede omitir con -m 'not slow')",
-    "integration: requiere PostgreSQL real (variable TEST_DATABASE_URL)",
+    "integration: requiere PostgreSQL real (docker-compose.test.yml)",
     "e2e: requiere el stack levantado con docker compose",
 ]
 filterwarnings = [
