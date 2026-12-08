@@ -14,10 +14,11 @@ services:
       POSTGRES_DB: nutriscore
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: test-superuser
-      APP_MIGRATOR_DB_PASSWORD: test-migrator
-      APP_AUTH_DB_PASSWORD: test-auth
-      APP_IA_DB_PASSWORD: test-ia
-      APP_RETRAIN_DB_PASSWORD: test-retrain
+      CLAVE_BD_MIGRACIONES: test-migraciones
+      CLAVE_BD_AUTENTICACION: test-autenticacion
+      CLAVE_BD_IA: test-ia
+      CLAVE_BD_ENTRENAMIENTO: test-entrenamiento
+      CLAVE_BD_LECTOR: test-lector
     ports:
       - "127.0.0.1:55432:5432"
     volumes:
