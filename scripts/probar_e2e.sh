@@ -23,6 +23,7 @@ trap limpiar EXIT
 PUERTO_FRONTEND=$PUERTO compose up -d --wait
 
 valor() { grep "^$1=" "$entorno" | cut -d= -f2-; }
+REQUIERE_E2E=1 \
 E2E_URL="http://127.0.0.1:$PUERTO" \
 E2E_ADMIN_EMAIL=$(valor ADMIN_EMAIL) \
 E2E_ADMIN_CONTRASENA=$(valor ADMIN_CONTRASENA) \

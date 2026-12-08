@@ -7,6 +7,7 @@ activa, dos usuarios predicen y cada uno ve solo lo suyo.
 Escribe en la base, así que NO se corre contra el sistema de la demo: se levanta uno aparte, con
 otro nombre de proyecto (volúmenes propios) y otro puerto. Ver «Prueba de punta a punta» en
 LEVANTAR.md. Si E2E_URL no está definida, la prueba se omite; si la base ya tiene datos, también.
+Con REQUIERE_E2E=1 (lo define scripts/probar_e2e.sh) esos casos fallan en lugar de omitirse.
 
     E2E_URL=http://127.0.0.1:3100  E2E_ADMIN_EMAIL=...  E2E_ADMIN_CONTRASENA=...  pytest -m e2e
 """
@@ -48,11 +49,18 @@ PRODUCTO = {
 # --------------------------------------------------------------------------- preparación
 
 
+def _omitir(motivo: str) -> None:
+    """Omite la prueba, salvo cuando el sistema lo levantó el script: ahí es un error."""
+    if os.environ.get("REQUIERE_E2E") == "1":
+        pytest.fail(motivo)
+    pytest.skip(motivo)
+
+
 @pytest.fixture(scope="module")
 def url() -> str:
     url = os.environ.get("E2E_URL")
     if not url:
-        pytest.skip("E2E_URL no definida: la prueba de punta a punta necesita un sistema aparte")
+        _omitir("E2E_URL no definida: la prueba de punta a punta necesita un sistema aparte")
     return url.rstrip("/")
 
 
@@ -62,7 +70,7 @@ def cliente(url: str) -> Iterator[httpx.Client]:
         try:
             cliente.get("/api/ia/health")
         except httpx.TransportError as error:
-            pytest.skip(f"El sistema no responde en {url}: {error}")
+            _omitir(f"El sistema no responde en {url}: {error}")
         yield cliente
 
 
@@ -91,11 +99,11 @@ def admin(cliente: httpx.Client) -> dict[str, str]:
     email = os.environ.get("E2E_ADMIN_EMAIL")
     contrasena = os.environ.get("E2E_ADMIN_CONTRASENA")
     if not email or not contrasena:
-        pytest.skip("Faltan E2E_ADMIN_EMAIL y E2E_ADMIN_CONTRASENA")
+        _omitir("Faltan E2E_ADMIN_EMAIL y E2E_ADMIN_CONTRASENA")
     cabecera = _iniciar_sesion(cliente, email, contrasena)
     resumen = cliente.get("/api/entrenamiento/datos/resumen", headers=cabecera).json()
     if resumen["productos_csv"] or resumen["predicciones"] or resumen["modelos"]:
-        pytest.skip("La base ya tiene datos: esta prueba se corre sobre un sistema recién creado")
+        _omitir("La base ya tiene datos: esta prueba se corre sobre un sistema recién creado")
     return cabecera
 
 
