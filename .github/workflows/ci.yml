@@ -1,5 +1,5 @@
 # CI (AGENTS.md §11): lint → tipos → unitarias → integración con Postgres real → frontend →
-# configuración de compose → build de imágenes.
+# configuración de compose → build de imágenes → prueba de punta a punta.
 name: ci
 
 on:
@@ -63,3 +63,12 @@ jobs:
           docker compose config --quiet
       - name: Build de todas las imágenes
         run: docker compose build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias de la prueba de punta a punta
+        run: |
+          pip install -e "ml[dev]"
+          pip install -c services/constraints.txt "psycopg[binary]" alembic sqlalchemy httpx2
+      - name: Prueba de punta a punta (sistema aparte, con las imágenes recién construidas)
+        run: bash scripts/probar_e2e.sh
