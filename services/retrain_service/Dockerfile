@@ -1,8 +1,6 @@
-# retrain_service: UNA imagen, dos procesos (API y worker), más el comando bootstrap.
-# Contexto de build: la raíz del repositorio.
-#   API:       uvicorn retrain_service.app.main:create_app --factory --host 0.0.0.0 --port 8000
-#   worker:    python -m retrain_service.worker.main
-#   bootstrap: python -m retrain_service.worker.bootstrap
+# retrain_service: UNA imagen, dos procesos. Contexto de build: la raíz del repositorio.
+#   API:         uvicorn retrain_service.app.main:crear_aplicacion --factory --host 0.0.0.0 --port 8000
+#   trabajador:  python -m retrain_service.trabajador.bucle
 FROM python:3.12.13-slim-bookworm
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -20,21 +18,16 @@ COPY services/constraints.txt /tmp/constraints.txt
 COPY services/retrain_service/requirements.txt /tmp/requirements.txt
 RUN pip install -r /tmp/requirements.txt -c /tmp/constraints.txt
 
-COPY ml/pyproject.toml /tmp/ml/pyproject.toml
-COPY ml/nutriscore /tmp/ml/nutriscore
+COPY ml/pyproject.toml ml/entrenamiento_nutriscore.py /tmp/ml/
 RUN pip install /tmp/ml && rm -rf /tmp/ml
-# Configuraciones de entrenamiento versionadas (las mismas del notebook).
-COPY ml/configs /srv/ml/configs
 
-COPY services/common/svc_common ./svc_common
+COPY services/comun ./comun
+COPY services/retrain_service/__init__.py ./retrain_service/__init__.py
 COPY services/retrain_service/app ./retrain_service/app
-COPY services/retrain_service/worker ./retrain_service/worker
+COPY services/retrain_service/trabajador ./retrain_service/trabajador
 
-# Carpetas de los volúmenes, creadas con el dueño correcto: un volumen nuevo hereda estos permisos.
-RUN useradd --system --uid 10001 --no-create-home appuser \
-    && mkdir -p /models /datasets \
-    && chown appuser /models /datasets
+RUN useradd --system --uid 10001 --no-create-home appuser
 USER appuser
 
 EXPOSE 8000
-CMD ["uvicorn", "retrain_service.app.main:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
+CMD ["uvicorn", "retrain_service.app.main:crear_aplicacion", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

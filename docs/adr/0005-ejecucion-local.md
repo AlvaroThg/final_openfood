@@ -33,3 +33,13 @@ La documentación de despliegue pasa a ser `docs/despliegue-local.md`.
 **Se mantiene:** el mismo archivo de compose sigue siendo compatible con Dokploy si en el futuro se quisiera publicar. En ese caso habría que agregar TLS delante del frontend.
 
 **La cookie `Secure`:** funciona en `http://localhost` en los navegadores modernos. Si alguno no la acepta, existe `COOKIE_SECURE=false`.
+
+## Actualización (2026-12-08)
+
+Sigue siendo local. Cambios de nombres y de forma en la versión 2:
+
+- el contenedor `keygen` se llama `generar_clave` y la variable `COOKIE_SECURE` se llama `COOKIE_SEGURA`;
+- desaparece el contenedor `bootstrap`: el primer modelo se entrena desde la interfaz, después de subir un CSV;
+- se agrega `visor_bd` (perfil `visor`, opcional), que publica PostgreSQL **solo en `127.0.0.1:5433`** para TablePlus con el usuario de solo lectura `lector`.
+
+Los pasos están en [LEVANTAR.md](../../LEVANTAR.md).

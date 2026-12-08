@@ -1,24 +1,26 @@
-import type { Metadata } from "next";
+import "@fontsource-variable/bricolage-grotesque";
+import "@fontsource-variable/figtree";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-import { Nav } from "@/components/ui";
-import { AuthProvider } from "@/lib/auth";
+import { ProveedorDeSesion } from "@/lib/sesion";
 
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "NutriScore",
-  description: "Predicción del Nutri-Score a partir de los nutrientes de un producto",
+  title: { default: "OpenFood NutriScore", template: "%s · OpenFood NutriScore" },
+  description:
+    "Predice el Nutri-Score (A a E) de un alimento a partir de sus nutrientes, con un modelo que se reentrena con datos validados.",
+  icons: { icon: "/icono.svg" },
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export const viewport: Viewport = { themeColor: "#134e32" };
+
+export default function RaizLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
       <body>
-        <AuthProvider>
-          <Nav />
-          <main>{children}</main>
-        </AuthProvider>
+        <ProveedorDeSesion>{children}</ProveedorDeSesion>
       </body>
     </html>
   );

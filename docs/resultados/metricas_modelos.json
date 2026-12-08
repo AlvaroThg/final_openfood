@@ -1,0 +1,1381 @@
+{
+  "csv": "datos\\01_carga_inicial.csv",
+  "filas": 247684,
+  "modelos": {
+    "lightgbm": {
+      "hiperparametros": {
+        "n_arboles": 400,
+        "tasa_aprendizaje": 0.05,
+        "hojas_por_arbol": 63
+      },
+      "filas_por_conjunto": {
+        "entrenamiento": 173656,
+        "validacion": 37229,
+        "prueba": 36799
+      },
+      "segundos_entrenamiento": 18.46,
+      "tamano_bytes": 5935050,
+      "sha256": "8479552f793c60b13ede92abfa066cda84bfff1beeb79ade78cbbc44aedcb3d4",
+      "validacion": {
+        "filas": 37229,
+        "exactitud": 0.9792097558355046,
+        "precision_macro": 0.9781369187175744,
+        "recall_macro": 0.9787315158772824,
+        "f1_macro": 0.9784195242572344,
+        "por_clase": {
+          "A": {
+            "precision": 0.9891104037527224,
+            "recall": 0.9795918367346939,
+            "f1": 0.98432810936979,
+            "soporte": 6027
+          },
+          "B": {
+            "precision": 0.9585141468495053,
+            "recall": 0.9697927643133123,
+            "f1": 0.9641204714098647,
+            "soporte": 5694
+          },
+          "C": {
+            "precision": 0.9682354466485155,
+            "recall": 0.9725224638624821,
+            "f1": 0.9703742203742204,
+            "soporte": 7679
+          },
+          "D": {
+            "precision": 0.9870478748920656,
+            "recall": 0.980743565300286,
+            "f1": 0.9838856213838283,
+            "soporte": 10490
+          },
+          "E": {
+            "precision": 0.9877767214450631,
+            "recall": 0.991006949175637,
+            "f1": 0.9893891987484696,
+            "soporte": 7339
+          }
+        },
+        "matriz_confusion": {
+          "etiquetas": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "valores": [
+            [
+              5904,
+              113,
+              9,
+              0,
+              1
+            ],
+            [
+              58,
+              5522,
+              104,
+              2,
+              8
+            ],
+            [
+              3,
+              116,
+              7468,
+              83,
+              9
+            ],
+            [
+              1,
+              6,
+              123,
+              10288,
+              72
+            ],
+            [
+              3,
+              4,
+              9,
+              50,
+              7273
+            ]
+          ]
+        },
+        "por_grupo": {
+          "bebidas": {
+            "soporte": 1383,
+            "f1_macro": 0.9052932128441629
+          },
+          "cereales y papas": {
+            "soporte": 1248,
+            "f1_macro": 0.9683392807994355
+          },
+          "desconocido": {
+            "soporte": 27607,
+            "f1_macro": 0.9841687399317944
+          },
+          "frutas y verduras": {
+            "soporte": 765,
+            "f1_macro": 0.6993329580216205
+          },
+          "grasas y salsas": {
+            "soporte": 783,
+            "f1_macro": 0.9387777315459445
+          },
+          "lacteos": {
+            "soporte": 1298,
+            "f1_macro": 0.9857095121398954
+          },
+          "pescados carnes y huevos": {
+            "soporte": 925,
+            "f1_macro": 0.9852832320428468
+          },
+          "platos preparados": {
+            "soporte": 1007,
+            "f1_macro": 0.9684023066597807
+          },
+          "snacks dulces": {
+            "soporte": 1819,
+            "f1_macro": 0.9266510333698899
+          },
+          "snacks salados": {
+            "soporte": 394,
+            "f1_macro": 0.941110228550057
+          }
+        }
+      },
+      "prueba": {
+        "filas": 36799,
+        "exactitud": 0.9785048506752901,
+        "precision_macro": 0.977827288959689,
+        "recall_macro": 0.9785724480472204,
+        "f1_macro": 0.9781918825722469,
+        "por_clase": {
+          "A": {
+            "precision": 0.989267461669506,
+            "recall": 0.9844041362942871,
+            "f1": 0.986829807120401,
+            "soporte": 5899
+          },
+          "B": {
+            "precision": 0.961725943311067,
+            "recall": 0.9708401676690359,
+            "f1": 0.9662615635769998,
+            "soporte": 5487
+          },
+          "C": {
+            "precision": 0.9685567010309278,
+            "recall": 0.9698064516129032,
+            "f1": 0.9691811734364926,
+            "soporte": 7750
+          },
+          "D": {
+            "precision": 0.9836470811941433,
+            "recall": 0.9779752339540599,
+            "f1": 0.980802957766507,
+            "soporte": 10579
+          },
+          "E": {
+            "precision": 0.9859392575928009,
+            "recall": 0.9898362507058159,
+            "f1": 0.987883910960834,
+            "soporte": 7084
+          }
+        },
+        "matriz_confusion": {
+          "etiquetas": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "valores": [
+            [
+              5807,
+              83,
+              6,
+              0,
+              3
+            ],
+            [
+              51,
+              5327,
+              98,
+              5,
+              6
+            ],
+            [
+              6,
+              113,
+              7516,
+              104,
+              11
+            ],
+            [
+              4,
+              12,
+              137,
+              10346,
+              80
+            ],
+            [
+              2,
+              4,
+              3,
+              63,
+              7012
+            ]
+          ]
+        },
+        "por_grupo": {
+          "bebidas": {
+            "soporte": 1417,
+            "f1_macro": 0.882689601995283
+          },
+          "cereales y papas": {
+            "soporte": 1222,
+            "f1_macro": 0.981673266136184
+          },
+          "desconocido": {
+            "soporte": 27219,
+            "f1_macro": 0.9841877951095004
+          },
+          "frutas y verduras": {
+            "soporte": 732,
+            "f1_macro": 0.6196310951403645
+          },
+          "grasas y salsas": {
+            "soporte": 784,
+            "f1_macro": 0.8786003918595797
+          },
+          "lacteos": {
+            "soporte": 1256,
+            "f1_macro": 0.9771260592604183
+          },
+          "pescados carnes y huevos": {
+            "soporte": 979,
+            "f1_macro": 0.9895891206541627
+          },
+          "platos preparados": {
+            "soporte": 998,
+            "f1_macro": 0.9657359822510653
+          },
+          "snacks dulces": {
+            "soporte": 1754,
+            "f1_macro": 0.933147623080891
+          },
+          "snacks salados": {
+            "soporte": 438,
+            "f1_macro": 0.9392057499526771
+          }
+        }
+      },
+      "calidad": {
+        "version_politica": "qp-2",
+        "aprobado": true,
+        "criterios": [
+          {
+            "nombre": "f1_macro_minimo",
+            "descripcion": "F1 macro de validación",
+            "valor": 0.9784195242572344,
+            "umbral": 0.9,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_A",
+            "descripcion": "Precisión de la clase A",
+            "valor": 0.9891104037527224,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_A",
+            "descripcion": "Recall de la clase A",
+            "valor": 0.9795918367346939,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_B",
+            "descripcion": "Precisión de la clase B",
+            "valor": 0.9585141468495053,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_B",
+            "descripcion": "Recall de la clase B",
+            "valor": 0.9697927643133123,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_C",
+            "descripcion": "Precisión de la clase C",
+            "valor": 0.9682354466485155,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_C",
+            "descripcion": "Recall de la clase C",
+            "valor": 0.9725224638624821,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_D",
+            "descripcion": "Precisión de la clase D",
+            "valor": 0.9870478748920656,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_D",
+            "descripcion": "Recall de la clase D",
+            "valor": 0.980743565300286,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_E",
+            "descripcion": "Precisión de la clase E",
+            "valor": 0.9877767214450631,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_E",
+            "descripcion": "Recall de la clase E",
+            "valor": 0.991006949175637,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "tamano",
+            "descripcion": "Tamaño del modelo (bytes)",
+            "valor": 5935050,
+            "umbral": 20971520,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "paridad",
+            "descripcion": "Predice igual después de guardarlo y recargarlo",
+            "valor": 1.0,
+            "umbral": 1.0,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "grupo_bebidas",
+            "descripcion": "F1 macro del grupo bebidas (advertencia)",
+            "valor": 0.9052932128441629,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_cereales y papas",
+            "descripcion": "F1 macro del grupo cereales y papas (advertencia)",
+            "valor": 0.9683392807994355,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_desconocido",
+            "descripcion": "F1 macro del grupo desconocido (advertencia)",
+            "valor": 0.9841687399317944,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_frutas y verduras",
+            "descripcion": "F1 macro del grupo frutas y verduras (advertencia)",
+            "valor": 0.6993329580216205,
+            "umbral": 0.8,
+            "cumple": false,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_grasas y salsas",
+            "descripcion": "F1 macro del grupo grasas y salsas (advertencia)",
+            "valor": 0.9387777315459445,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_lacteos",
+            "descripcion": "F1 macro del grupo lacteos (advertencia)",
+            "valor": 0.9857095121398954,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_pescados carnes y huevos",
+            "descripcion": "F1 macro del grupo pescados carnes y huevos (advertencia)",
+            "valor": 0.9852832320428468,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_platos preparados",
+            "descripcion": "F1 macro del grupo platos preparados (advertencia)",
+            "valor": 0.9684023066597807,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_snacks dulces",
+            "descripcion": "F1 macro del grupo snacks dulces (advertencia)",
+            "valor": 0.9266510333698899,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_snacks salados",
+            "descripcion": "F1 macro del grupo snacks salados (advertencia)",
+            "valor": 0.941110228550057,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          }
+        ]
+      }
+    },
+    "random_forest": {
+      "hiperparametros": {
+        "n_arboles": 150,
+        "profundidad_maxima": 18
+      },
+      "filas_por_conjunto": {
+        "entrenamiento": 173656,
+        "validacion": 37229,
+        "prueba": 36799
+      },
+      "segundos_entrenamiento": 12.23,
+      "tamano_bytes": 46521863,
+      "sha256": "479ddbf002d77038f9f204788a032b22feb0d5107356ab763fe69c3c8625a4ed",
+      "validacion": {
+        "filas": 37229,
+        "exactitud": 0.8913750033575976,
+        "precision_macro": 0.8876386993702916,
+        "recall_macro": 0.8882035888571618,
+        "f1_macro": 0.8876634763004037,
+        "por_clase": {
+          "A": {
+            "precision": 0.9335189697180647,
+            "recall": 0.8899950223992036,
+            "f1": 0.9112375775078569,
+            "soporte": 6027
+          },
+          "B": {
+            "precision": 0.7949228471876556,
+            "recall": 0.8414120126448894,
+            "f1": 0.8175070386485794,
+            "soporte": 5694
+          },
+          "C": {
+            "precision": 0.8495598135680994,
+            "recall": 0.8545383513478317,
+            "f1": 0.8520418100370057,
+            "soporte": 7679
+          },
+          "D": {
+            "precision": 0.9216142801707412,
+            "recall": 0.9056244041944709,
+            "f1": 0.9135493797480527,
+            "soporte": 10490
+          },
+          "E": {
+            "precision": 0.9385775862068966,
+            "recall": 0.949448153699414,
+            "f1": 0.943981575560523,
+            "soporte": 7339
+          }
+        },
+        "matriz_confusion": {
+          "etiquetas": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "valores": [
+            [
+              5364,
+              566,
+              91,
+              2,
+              4
+            ],
+            [
+              357,
+              4791,
+              524,
+              11,
+              11
+            ],
+            [
+              22,
+              644,
+              6562,
+              438,
+              13
+            ],
+            [
+              1,
+              21,
+              540,
+              9500,
+              428
+            ],
+            [
+              2,
+              5,
+              7,
+              357,
+              6968
+            ]
+          ]
+        },
+        "por_grupo": {
+          "bebidas": {
+            "soporte": 1383,
+            "f1_macro": 0.8240849379197698
+          },
+          "cereales y papas": {
+            "soporte": 1248,
+            "f1_macro": 0.8348565621702342
+          },
+          "desconocido": {
+            "soporte": 27607,
+            "f1_macro": 0.8917206183708547
+          },
+          "frutas y verduras": {
+            "soporte": 765,
+            "f1_macro": 0.4919012499051673
+          },
+          "grasas y salsas": {
+            "soporte": 783,
+            "f1_macro": 0.8634978830803431
+          },
+          "lacteos": {
+            "soporte": 1298,
+            "f1_macro": 0.8735972803107511
+          },
+          "pescados carnes y huevos": {
+            "soporte": 925,
+            "f1_macro": 0.9025356263222097
+          },
+          "platos preparados": {
+            "soporte": 1007,
+            "f1_macro": 0.8073871899340685
+          },
+          "snacks dulces": {
+            "soporte": 1819,
+            "f1_macro": 0.8363376154663122
+          },
+          "snacks salados": {
+            "soporte": 394,
+            "f1_macro": 0.8037558195692069
+          }
+        }
+      },
+      "prueba": {
+        "filas": 36799,
+        "exactitud": 0.8940188592081306,
+        "precision_macro": 0.8898967159524602,
+        "recall_macro": 0.8914126004534504,
+        "f1_macro": 0.8904241455543573,
+        "por_clase": {
+          "A": {
+            "precision": 0.9348247313722037,
+            "recall": 0.8996440074588914,
+            "f1": 0.9168970283344852,
+            "soporte": 5899
+          },
+          "B": {
+            "precision": 0.7990686443601241,
+            "recall": 0.8443593949334791,
+            "f1": 0.8210899424014179,
+            "soporte": 5487
+          },
+          "C": {
+            "precision": 0.8606952219763052,
+            "recall": 0.8530322580645161,
+            "f1": 0.8568466074784524,
+            "soporte": 7750
+          },
+          "D": {
+            "precision": 0.922722029988466,
+            "recall": 0.9074581718498913,
+            "f1": 0.9150264499833198,
+            "soporte": 10579
+          },
+          "E": {
+            "precision": 0.9321729520652023,
+            "recall": 0.9525691699604744,
+            "f1": 0.9422606995741115,
+            "soporte": 7084
+          }
+        },
+        "matriz_confusion": {
+          "etiquetas": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "valores": [
+            [
+              5307,
+              504,
+              83,
+              1,
+              4
+            ],
+            [
+              337,
+              4633,
+              496,
+              12,
+              9
+            ],
+            [
+              26,
+              630,
+              6611,
+              468,
+              15
+            ],
+            [
+              6,
+              22,
+              488,
+              9600,
+              463
+            ],
+            [
+              1,
+              9,
+              3,
+              323,
+              6748
+            ]
+          ]
+        },
+        "por_grupo": {
+          "bebidas": {
+            "soporte": 1417,
+            "f1_macro": 0.8011548274927298
+          },
+          "cereales y papas": {
+            "soporte": 1222,
+            "f1_macro": 0.8376690663245114
+          },
+          "desconocido": {
+            "soporte": 27219,
+            "f1_macro": 0.895374396502136
+          },
+          "frutas y verduras": {
+            "soporte": 732,
+            "f1_macro": 0.53911089425036
+          },
+          "grasas y salsas": {
+            "soporte": 784,
+            "f1_macro": 0.7886457393253034
+          },
+          "lacteos": {
+            "soporte": 1256,
+            "f1_macro": 0.8669515193216103
+          },
+          "pescados carnes y huevos": {
+            "soporte": 979,
+            "f1_macro": 0.9186182868204483
+          },
+          "platos preparados": {
+            "soporte": 998,
+            "f1_macro": 0.8169470655299126
+          },
+          "snacks dulces": {
+            "soporte": 1754,
+            "f1_macro": 0.8508739596628491
+          },
+          "snacks salados": {
+            "soporte": 438,
+            "f1_macro": 0.7319327731092437
+          }
+        }
+      },
+      "calidad": {
+        "version_politica": "qp-2",
+        "aprobado": false,
+        "criterios": [
+          {
+            "nombre": "f1_macro_minimo",
+            "descripcion": "F1 macro de validación",
+            "valor": 0.8876634763004037,
+            "umbral": 0.9,
+            "cumple": false,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_A",
+            "descripcion": "Precisión de la clase A",
+            "valor": 0.9335189697180647,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_A",
+            "descripcion": "Recall de la clase A",
+            "valor": 0.8899950223992036,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_B",
+            "descripcion": "Precisión de la clase B",
+            "valor": 0.7949228471876556,
+            "umbral": 0.85,
+            "cumple": false,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_B",
+            "descripcion": "Recall de la clase B",
+            "valor": 0.8414120126448894,
+            "umbral": 0.85,
+            "cumple": false,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_C",
+            "descripcion": "Precisión de la clase C",
+            "valor": 0.8495598135680994,
+            "umbral": 0.85,
+            "cumple": false,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_C",
+            "descripcion": "Recall de la clase C",
+            "valor": 0.8545383513478317,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_D",
+            "descripcion": "Precisión de la clase D",
+            "valor": 0.9216142801707412,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_D",
+            "descripcion": "Recall de la clase D",
+            "valor": 0.9056244041944709,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_E",
+            "descripcion": "Precisión de la clase E",
+            "valor": 0.9385775862068966,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_E",
+            "descripcion": "Recall de la clase E",
+            "valor": 0.949448153699414,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "tamano",
+            "descripcion": "Tamaño del modelo (bytes)",
+            "valor": 46521863,
+            "umbral": 20971520,
+            "cumple": false,
+            "bloqueante": true
+          },
+          {
+            "nombre": "paridad",
+            "descripcion": "Predice igual después de guardarlo y recargarlo",
+            "valor": 1.0,
+            "umbral": 1.0,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "grupo_bebidas",
+            "descripcion": "F1 macro del grupo bebidas (advertencia)",
+            "valor": 0.8240849379197698,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_cereales y papas",
+            "descripcion": "F1 macro del grupo cereales y papas (advertencia)",
+            "valor": 0.8348565621702342,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_desconocido",
+            "descripcion": "F1 macro del grupo desconocido (advertencia)",
+            "valor": 0.8917206183708547,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_frutas y verduras",
+            "descripcion": "F1 macro del grupo frutas y verduras (advertencia)",
+            "valor": 0.4919012499051673,
+            "umbral": 0.8,
+            "cumple": false,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_grasas y salsas",
+            "descripcion": "F1 macro del grupo grasas y salsas (advertencia)",
+            "valor": 0.8634978830803431,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_lacteos",
+            "descripcion": "F1 macro del grupo lacteos (advertencia)",
+            "valor": 0.8735972803107511,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_pescados carnes y huevos",
+            "descripcion": "F1 macro del grupo pescados carnes y huevos (advertencia)",
+            "valor": 0.9025356263222097,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_platos preparados",
+            "descripcion": "F1 macro del grupo platos preparados (advertencia)",
+            "valor": 0.8073871899340685,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_snacks dulces",
+            "descripcion": "F1 macro del grupo snacks dulces (advertencia)",
+            "valor": 0.8363376154663122,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_snacks salados",
+            "descripcion": "F1 macro del grupo snacks salados (advertencia)",
+            "valor": 0.8037558195692069,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          }
+        ]
+      }
+    },
+    "arbol_decision": {
+      "hiperparametros": {
+        "profundidad_maxima": 20,
+        "minimo_por_hoja": 20
+      },
+      "filas_por_conjunto": {
+        "entrenamiento": 173656,
+        "validacion": 37229,
+        "prueba": 36799
+      },
+      "segundos_entrenamiento": 3.04,
+      "tamano_bytes": 214977,
+      "sha256": "32fefe620b1ddfc6c208f98dbc727f619989824612e7d41c6d94172834807cfa",
+      "validacion": {
+        "filas": 37229,
+        "exactitud": 0.9208950012087351,
+        "precision_macro": 0.9181029289784701,
+        "recall_macro": 0.9215991579954851,
+        "f1_macro": 0.9196924231473613,
+        "por_clase": {
+          "A": {
+            "precision": 0.9499162479061977,
+            "recall": 0.9409324705491953,
+            "f1": 0.945403017421022,
+            "soporte": 6027
+          },
+          "B": {
+            "precision": 0.862552831783601,
+            "recall": 0.8960309097295399,
+            "f1": 0.8789732104401757,
+            "soporte": 5694
+          },
+          "C": {
+            "precision": 0.8857032158078264,
+            "recall": 0.8930850371142076,
+            "f1": 0.8893788094929321,
+            "soporte": 7679
+          },
+          "D": {
+            "precision": 0.9459566465406315,
+            "recall": 0.9110581506196378,
+            "f1": 0.9281794784635555,
+            "soporte": 10490
+          },
+          "E": {
+            "precision": 0.9463857028540944,
+            "recall": 0.9668892219648454,
+            "f1": 0.9565275999191211,
+            "soporte": 7339
+          }
+        },
+        "matriz_confusion": {
+          "etiquetas": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "valores": [
+            [
+              5671,
+              314,
+              36,
+              2,
+              4
+            ],
+            [
+              271,
+              5102,
+              291,
+              19,
+              11
+            ],
+            [
+              25,
+              472,
+              6858,
+              313,
+              11
+            ],
+            [
+              0,
+              18,
+              539,
+              9557,
+              376
+            ],
+            [
+              3,
+              9,
+              19,
+              212,
+              7096
+            ]
+          ]
+        },
+        "por_grupo": {
+          "bebidas": {
+            "soporte": 1383,
+            "f1_macro": 0.8364533732136742
+          },
+          "cereales y papas": {
+            "soporte": 1248,
+            "f1_macro": 0.8738283586851813
+          },
+          "desconocido": {
+            "soporte": 27607,
+            "f1_macro": 0.9265784408694226
+          },
+          "frutas y verduras": {
+            "soporte": 765,
+            "f1_macro": 0.4894982324508338
+          },
+          "grasas y salsas": {
+            "soporte": 783,
+            "f1_macro": 0.8328390915582287
+          },
+          "lacteos": {
+            "soporte": 1298,
+            "f1_macro": 0.9493514209245786
+          },
+          "pescados carnes y huevos": {
+            "soporte": 925,
+            "f1_macro": 0.9494761686323981
+          },
+          "platos preparados": {
+            "soporte": 1007,
+            "f1_macro": 0.8520710866022949
+          },
+          "snacks dulces": {
+            "soporte": 1819,
+            "f1_macro": 0.8661141311488125
+          },
+          "snacks salados": {
+            "soporte": 394,
+            "f1_macro": 0.9152533740769035
+          }
+        }
+      },
+      "prueba": {
+        "filas": 36799,
+        "exactitud": 0.9222261474496589,
+        "precision_macro": 0.9188866857971965,
+        "recall_macro": 0.9233417279127565,
+        "f1_macro": 0.9209033972389568,
+        "por_clase": {
+          "A": {
+            "precision": 0.9505475701574264,
+            "recall": 0.9416850313612477,
+            "f1": 0.9460955462828919,
+            "soporte": 5899
+          },
+          "B": {
+            "precision": 0.8596093477502615,
+            "recall": 0.8983050847457628,
+            "f1": 0.878531325193833,
+            "soporte": 5487
+          },
+          "C": {
+            "precision": 0.8944924545337288,
+            "recall": 0.8948387096774194,
+            "f1": 0.8946655486034961,
+            "soporte": 7750
+          },
+          "D": {
+            "precision": 0.9493160122035232,
+            "recall": 0.9118064089233386,
+            "f1": 0.9301832208293154,
+            "soporte": 10579
+          },
+          "E": {
+            "precision": 0.9404680443410428,
+            "recall": 0.9700734048560136,
+            "f1": 0.9550413452852478,
+            "soporte": 7084
+          }
+        },
+        "matriz_confusion": {
+          "etiquetas": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "valores": [
+            [
+              5555,
+              317,
+              24,
+              0,
+              3
+            ],
+            [
+              261,
+              4929,
+              277,
+              10,
+              10
+            ],
+            [
+              24,
+              461,
+              6935,
+              320,
+              10
+            ],
+            [
+              1,
+              17,
+              503,
+              9646,
+              412
+            ],
+            [
+              3,
+              10,
+              14,
+              185,
+              6872
+            ]
+          ]
+        },
+        "por_grupo": {
+          "bebidas": {
+            "soporte": 1417,
+            "f1_macro": 0.8166836932727628
+          },
+          "cereales y papas": {
+            "soporte": 1222,
+            "f1_macro": 0.8798125152519388
+          },
+          "desconocido": {
+            "soporte": 27219,
+            "f1_macro": 0.928217851578418
+          },
+          "frutas y verduras": {
+            "soporte": 732,
+            "f1_macro": 0.5478013756481265
+          },
+          "grasas y salsas": {
+            "soporte": 784,
+            "f1_macro": 0.7682759132129842
+          },
+          "lacteos": {
+            "soporte": 1256,
+            "f1_macro": 0.9363914407910018
+          },
+          "pescados carnes y huevos": {
+            "soporte": 979,
+            "f1_macro": 0.951019514533559
+          },
+          "platos preparados": {
+            "soporte": 998,
+            "f1_macro": 0.8241738188296562
+          },
+          "snacks dulces": {
+            "soporte": 1754,
+            "f1_macro": 0.8690578914365862
+          },
+          "snacks salados": {
+            "soporte": 438,
+            "f1_macro": 0.8514805216023854
+          }
+        }
+      },
+      "calidad": {
+        "version_politica": "qp-2",
+        "aprobado": true,
+        "criterios": [
+          {
+            "nombre": "f1_macro_minimo",
+            "descripcion": "F1 macro de validación",
+            "valor": 0.9196924231473613,
+            "umbral": 0.9,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_A",
+            "descripcion": "Precisión de la clase A",
+            "valor": 0.9499162479061977,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_A",
+            "descripcion": "Recall de la clase A",
+            "valor": 0.9409324705491953,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_B",
+            "descripcion": "Precisión de la clase B",
+            "valor": 0.862552831783601,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_B",
+            "descripcion": "Recall de la clase B",
+            "valor": 0.8960309097295399,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_C",
+            "descripcion": "Precisión de la clase C",
+            "valor": 0.8857032158078264,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_C",
+            "descripcion": "Recall de la clase C",
+            "valor": 0.8930850371142076,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_D",
+            "descripcion": "Precisión de la clase D",
+            "valor": 0.9459566465406315,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_D",
+            "descripcion": "Recall de la clase D",
+            "valor": 0.9110581506196378,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "precision_E",
+            "descripcion": "Precisión de la clase E",
+            "valor": 0.9463857028540944,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "recall_E",
+            "descripcion": "Recall de la clase E",
+            "valor": 0.9668892219648454,
+            "umbral": 0.85,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "tamano",
+            "descripcion": "Tamaño del modelo (bytes)",
+            "valor": 214977,
+            "umbral": 20971520,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "paridad",
+            "descripcion": "Predice igual después de guardarlo y recargarlo",
+            "valor": 1.0,
+            "umbral": 1.0,
+            "cumple": true,
+            "bloqueante": true
+          },
+          {
+            "nombre": "grupo_bebidas",
+            "descripcion": "F1 macro del grupo bebidas (advertencia)",
+            "valor": 0.8364533732136742,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_cereales y papas",
+            "descripcion": "F1 macro del grupo cereales y papas (advertencia)",
+            "valor": 0.8738283586851813,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_desconocido",
+            "descripcion": "F1 macro del grupo desconocido (advertencia)",
+            "valor": 0.9265784408694226,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_frutas y verduras",
+            "descripcion": "F1 macro del grupo frutas y verduras (advertencia)",
+            "valor": 0.4894982324508338,
+            "umbral": 0.8,
+            "cumple": false,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_grasas y salsas",
+            "descripcion": "F1 macro del grupo grasas y salsas (advertencia)",
+            "valor": 0.8328390915582287,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_lacteos",
+            "descripcion": "F1 macro del grupo lacteos (advertencia)",
+            "valor": 0.9493514209245786,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_pescados carnes y huevos",
+            "descripcion": "F1 macro del grupo pescados carnes y huevos (advertencia)",
+            "valor": 0.9494761686323981,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_platos preparados",
+            "descripcion": "F1 macro del grupo platos preparados (advertencia)",
+            "valor": 0.8520710866022949,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_snacks dulces",
+            "descripcion": "F1 macro del grupo snacks dulces (advertencia)",
+            "valor": 0.8661141311488125,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          },
+          {
+            "nombre": "grupo_snacks salados",
+            "descripcion": "F1 macro del grupo snacks salados (advertencia)",
+            "valor": 0.9152533740769035,
+            "umbral": 0.8,
+            "cumple": true,
+            "bloqueante": false
+          }
+        ]
+      }
+    }
+  }
+}

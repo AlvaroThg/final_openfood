@@ -1,5 +1,5 @@
 # CI (AGENTS.md §11): lint → tipos → unitarias → integración con Postgres real → frontend →
-# configuración de compose → build de imágenes.
+# configuración de compose → build de imágenes → prueba de punta a punta.
 name: ci
 
 on:
@@ -11,7 +11,7 @@ jobs:
   python:
     runs-on: ubuntu-24.04
     env:
-      REQUIRE_INTEGRATION: "1"  # sin Postgres, las pruebas de integración FALLAN (no se omiten)
+      REQUIERE_INTEGRACION: "1"  # sin Postgres, las pruebas de integración FALLAN (no se omiten)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -19,19 +19,21 @@ jobs:
           python-version: "3.12"
       - name: Dependencias
         run: |
-          pip install -e "ml[dev,notebook]"
+          pip install -e "ml[dev]"
           pip install -c services/constraints.txt fastapi uvicorn pydantic "pyjwt[crypto]" \
             cryptography "pwdlib[argon2]" "psycopg[binary]" psycopg-pool alembic sqlalchemy \
             httpx2 mypy
       - name: Lint
         run: ruff check .
+      - name: Formato
+        run: ruff format --check .
       - name: Tipos
         run: >
-          mypy services/common/svc_common services/auth_service/app
+          mypy services/comun services/auth_service/app
           services/ia_backend/app services/retrain_service
       - name: PostgreSQL de prueba (mismo script de roles que producción)
         run: docker compose -f docker-compose.test.yml up -d --wait
-      - name: Pruebas (unitarias + integración + notebook)
+      - name: Pruebas (unitarias, integración con Postgres real y contratos)
         run: pytest
 
   frontend:
@@ -57,7 +59,16 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configuración de compose
         run: |
-          python scripts/init_env.py --output .env
+          python scripts/init_env.py --salida .env
           docker compose config --quiet
       - name: Build de todas las imágenes
         run: docker compose build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Dependencias de la prueba de punta a punta
+        run: |
+          pip install -e "ml[dev]"
+          pip install -c services/constraints.txt "psycopg[binary]" alembic sqlalchemy httpx2
+      - name: Prueba de punta a punta (sistema aparte, con las imágenes recién construidas)
+        run: bash scripts/probar_e2e.sh

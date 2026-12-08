@@ -1,0 +1,62 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Revisión automática de cada pull request con CodeRabbit, en español.
+# Las instrucciones por ruta resumen las reglas de AGENTS.md que más importan al revisar.
+language: es-ES
+
+reviews:
+  profile: chill
+  request_changes_workflow: false
+  high_level_summary: true
+  poem: false
+  review_status: true
+  collapse_walkthrough: false
+  auto_review:
+    enabled: true
+    drafts: false
+    base_branches: ["main", "dev"]
+  # Archivos generados o de datos: revisarlos no aporta.
+  path_filters:
+    - "!datos/**"
+    - "!docs/swagger/**"
+    - "!docs/database/schema.sql"
+    - "!frontend/package-lock.json"
+  path_instructions:
+    - path: "ml/entrenamiento_nutriscore.py"
+      instructions: >-
+        Es el script único de entrenamiento. Verifica que el conjunto de prueba nunca se use
+        para elegir ni aprobar un modelo, que la división por código de barras siga siendo
+        estable, que la semilla se respete y que cualquier cambio en la política de calidad
+        cambie también su versión (qp-N).
+    - path: "services/**/*.py"
+      instructions: >-
+        Cada servicio tiene una sola responsabilidad: ia_backend no entrena y retrain_service
+        no predice. Toda consulta a la base debe pasar por una transacción con el contexto de
+        RLS (usuario y rol). No se deben registrar contraseñas, tokens ni claves. Los errores
+        se devuelven con el formato común {error: {codigo, mensaje, solicitud_id}} y en español.
+    - path: "db/migrations/**"
+      instructions: >-
+        Revisa que la migración se pueda deshacer, que no borre datos históricos y que los
+        permisos sigan siendo mínimos: ningún rol de servicio puede ser dueño de tablas ni
+        saltar la RLS.
+    - path: "frontend/**"
+      instructions: >-
+        El frontend no decide reglas de negocio ni guarda el token de renovación en
+        localStorage. Debe mostrar estados de carga y de error, y los tipos de lib/tipos.ts
+        deben coincidir con los esquemas del backend.
+    - path: "tests/**"
+      instructions: >-
+        Las pruebas de integración usan PostgreSQL real con el usuario de cada servicio.
+        Señala pruebas que solo comprueben un 200 sin revisar el contenido, o que falten casos
+        negativos (permisos, otro usuario, datos inválidos).
+    - path: "tests/e2e/**"
+      instructions: >-
+        La prueba de punta a punta escribe en la base: solo debe correr sobre un sistema aparte
+        (scripts/probar_e2e.sh) y omitirse si la base ya tiene datos. Con REQUIERE_E2E=1 una
+        omisión es un error. Debe usar las rutas del proxy del frontend, no los servicios directo.
+    - path: "scripts/**/*.sh"
+      instructions: >-
+        Los scripts deben fallar ante el primer error (set -euo pipefail), no imprimir secretos
+        del .env y, si crean contenedores o volúmenes, borrarlos al terminar.
+
+chat:
+  auto_reply: true

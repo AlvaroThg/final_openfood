@@ -29,3 +29,11 @@ Se usa la tabla `retrain_jobs` como cola:
 - No se agrega infraestructura.
 - El estado de cada trabajo es auditable con SQL.
 - Si en el futuro hubiera mucho volumen o prioridades, habría que pasar a una cola dedicada.
+
+## Actualización (2026-12-08)
+
+La cola sigue en PostgreSQL. La tabla `retrain_jobs` pasó a ser `entrenamientos`, con estados `en_cola`, `entrenando`, `terminado` y `fallido`:
+
+- un índice único parcial permite un solo `entrenando` a la vez, y la API responde 409 `ENTRENAMIENTO_EN_CURSO` si ya hay uno en cola o entrenando;
+- el latido (`latido_en`) se actualiza cada 15 s; un pedido sin latido por más de 15 minutos (`ABANDONADO_TRAS_S`, 900 s) se marca como fallido;
+- un pedido ya no apunta a un dataset: el trabajador lee de `productos` todas las filas con resultado real ([ADR 0007](0007-modelos-y-datos-en-la-base.md)).

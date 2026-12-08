@@ -1,12 +1,11 @@
-"""retrain_service: datasets, trabajos de entrenamiento, evaluación y solicitud de activación.
+"""API de retrain_service.
 
-Dos procesos con la misma imagen y el mismo código:
-    app/     API HTTP de administración (solo admin): registra datasets y encola trabajos.
-             Responde de inmediato; nunca entrena dentro de una petición.
-    worker/  bucle que toma trabajos de la tabla retrain_jobs (FOR UPDATE SKIP LOCKED),
-             entrena con el paquete nutriscore, aplica la política de calidad y, si aprueba,
-             PIDE a ia_backend que active la versión. Nunca atiende predicciones.
-
-Los imports internos son relativos: el paquete funciona como `retrain_service` en el contenedor
-y como `services.retrain_service` en las pruebas.
+dominio/        cargas de CSV y entrenamientos: estados, entidades y errores
+interfaces/     lo que los casos de uso necesitan de la base de datos (clases abstractas)
+casos_de_uso/   cargar un CSV fila por fila, pedir y consultar entrenamientos
+repositorios/   implementación de las interfaces con PostgreSQL
+esquemas/       forma exacta de lo que entra y sale por HTTP
+rutas/          endpoints de FastAPI
+contenedor.py   arma las piezas concretas
+main.py         crea la aplicación
 """

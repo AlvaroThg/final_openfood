@@ -1,4 +1,4 @@
-# Contenedor `migrate`: aplica las migraciones de Alembic con el usuario app_migrator y termina.
+# Contenedor `migraciones`: aplica las migraciones de Alembic con el usuario app_migraciones y termina.
 # Contexto de build: la raíz del repositorio.
 #   docker build -f db/Dockerfile -t nutriscore/migrate .
 FROM python:3.12.13-slim-bookworm
@@ -20,5 +20,5 @@ COPY db/migrations ./migrations
 RUN useradd --system --uid 10001 --no-create-home appuser
 USER appuser
 
-# Requiere MIGRATIONS_DATABASE_URL=postgresql://app_migrator:<clave>@postgres:5432/nutriscore
+# Requiere URL_BD_MIGRACIONES=postgresql://app_migraciones:<clave>@postgres:5432/nutriscore
 CMD ["alembic", "upgrade", "head"]

@@ -1,12 +1,15 @@
-"""ia_backend: inferencia, historial de predicciones y activación de versiones aprobadas.
+"""ia_backend: predicciones, historial y modelo activo.
 
-NO entrena (eso es retrain_service). Solo sirve modelos aprobados, cuyo artefacto verifica
-(SHA-256 antes de deserializar, versiones de dependencias y golden) antes de usarlos.
+Cómo está organizado (cada capa solo conoce a las de adentro):
 
-Capas:
-    api/             FastAPI: rutas, autorización por rol, rate limit, errores HTTP
-    schemas/         contrato HTTP (la entrada de /predict se genera desde nutriscore.schema)
-    application/     ModelManager (modelo activo y activación) y PredictService
-    domain/          registros y errores de negocio
-    infrastructure/  PostgreSQL con RLS y carga de artefactos desde el volumen de modelos
+    dominio/        qué es un modelo y una predicción, sus estados y errores
+    interfaces/     lo que los casos de uso necesitan de la base de datos (clases abstractas)
+    casos_de_uso/   predecir, historial, resultado real, cargar y activar el modelo
+    repositorios/   implementación de las interfaces con PostgreSQL
+    esquemas/       forma exacta de lo que entra y sale por HTTP (Pydantic)
+    rutas/          endpoints de FastAPI
+    contenedor.py   arma las piezas concretas
+    main.py         crea la aplicación
+
+Este servicio NUNCA entrena: solo carga modelos ya aprobados (los entrena retrain_service).
 """

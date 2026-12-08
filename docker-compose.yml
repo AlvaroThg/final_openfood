@@ -1,28 +1,26 @@
 # OpenFood NutriScore: todo el sistema en local, en cualquier computadora con Docker.
+# Pasos completos y cortos en LEVANTAR.md.
 #
-#   python scripts/init_env.py                    # una sola vez: genera .env con secretos aleatorios
-#   docker compose up -d --build                  # levanta los servicios
-#   docker compose --profile bootstrap run --rm bootstrap   # primer modelo (ver README)
-#   abrir http://localhost:3000
+#   python scripts/init_env.py        # una sola vez: crea .env con claves aleatorias
+#   docker compose up -d --build      # levanta todo; la base de datos empieza VACÍA
+#   abrir http://localhost:3000       # entrar como docente (admin) y subir el primer CSV
 #
-# Red: solo el frontend publica un puerto (y solo en 127.0.0.1). Los demás servicios viven en la
-# red interna `backend`, sin salida a internet; el navegador llega a ellos a través del proxy del
-# frontend, que reenvía únicamente rutas explícitas (nunca /internal ni /auth/token).
+# Red: solo el frontend publica un puerto, y solo en 127.0.0.1. Los demás servicios viven en la
+# red interna `interna`, sin salida a internet; el navegador llega a ellos por el proxy del
+# frontend, que reenvía únicamente rutas explícitas (nunca /interno ni /auth/token-servicio).
+# Ningún dato vive en archivos: CSV, productos y modelos se guardan en PostgreSQL.
 name: nutriscore
 
-x-logging: &logging
+x-registros: &registros
   driver: json-file
   options: { max-size: "10m", max-file: "3" }
 
-x-retrain-env: &retrain-env
-  DATABASE_URL: postgresql://app_retrain:${APP_RETRAIN_DB_PASSWORD}@postgres:5432/nutriscore
-  JWKS_URL: http://auth_service:8000/.well-known/jwks.json
-  AUTH_URL: http://auth_service:8000
-  IA_URL: http://ia_backend:8000
-  DATASETS_DIR: /datasets
-  IMPORT_DIR: /import
-  MODELS_DIR: /models
-  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+x-entorno-entrenamiento: &entorno-entrenamiento
+  URL_BASE_DATOS: postgresql://app_entrenamiento:${CLAVE_BD_ENTRENAMIENTO}@postgres:5432/nutriscore
+  URL_JWKS: http://auth_service:8000/.well-known/jwks.json
+  URL_AUTENTICACION: http://auth_service:8000
+  URL_IA: http://ia_backend:8000
+  NIVEL_LOG: ${NIVEL_LOG:-INFO}
 
 services:
   postgres:
@@ -30,95 +28,97 @@ services:
     environment:
       POSTGRES_DB: nutriscore
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Ejecuta python scripts/init_env.py}
-      APP_MIGRATOR_DB_PASSWORD: ${APP_MIGRATOR_DB_PASSWORD}
-      APP_AUTH_DB_PASSWORD: ${APP_AUTH_DB_PASSWORD}
-      APP_IA_DB_PASSWORD: ${APP_IA_DB_PASSWORD}
-      APP_RETRAIN_DB_PASSWORD: ${APP_RETRAIN_DB_PASSWORD}
+      POSTGRES_PASSWORD: ${CLAVE_POSTGRES:?Ejecuta primero python scripts/init_env.py}
+      CLAVE_BD_MIGRACIONES: ${CLAVE_BD_MIGRACIONES}
+      CLAVE_BD_AUTENTICACION: ${CLAVE_BD_AUTENTICACION}
+      CLAVE_BD_IA: ${CLAVE_BD_IA}
+      CLAVE_BD_ENTRENAMIENTO: ${CLAVE_BD_ENTRENAMIENTO}
+      CLAVE_BD_LECTOR: ${CLAVE_BD_LECTOR}
     volumes:
-      - pgdata:/var/lib/postgresql/data
+      - datos_postgres:/var/lib/postgresql/data
       - ./db/initdb:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d nutriscore"]
       interval: 3s
       timeout: 3s
       retries: 30
-    networks: [backend]
+    networks: [interna]
     restart: unless-stopped
-    deploy: { resources: { limits: { memory: 512m } } }
-    logging: *logging
+    deploy: { resources: { limits: { memory: 1g } } }
+    logging: *registros
 
-  migrate:
+  # Aplica las migraciones de Alembic (tablas, permisos, seguridad por filas) y termina.
+  migraciones:
     build: { context: ., dockerfile: db/Dockerfile }
-    image: nutriscore/migrate:1.0.0
+    image: nutriscore/migraciones:2.0.0
     environment:
-      MIGRATIONS_DATABASE_URL: postgresql://app_migrator:${APP_MIGRATOR_DB_PASSWORD}@postgres:5432/nutriscore
+      URL_BD_MIGRACIONES: postgresql://app_migraciones:${CLAVE_BD_MIGRACIONES}@postgres:5432/nutriscore
     depends_on:
       postgres: { condition: service_healthy }
-    networks: [backend]
+    networks: [interna]
     restart: "no"
-    logging: *logging
+    logging: *registros
 
-  keygen:
+  # Crea la clave privada del JWT dentro de un volumen (solo la primera vez) y termina.
+  generar_clave:
     build: { context: ., dockerfile: services/auth_service/Dockerfile }
-    image: nutriscore/auth_service:1.0.0
-    command: ["python", "-m", "app.keygen", "/keys/jwt_private.pem"]
+    image: nutriscore/auth_service:2.0.0
+    command: ["python", "-m", "app.generar_clave", "/claves/jwt_privada.pem"]
     volumes:
-      - jwt_keys:/keys
+      - claves_jwt:/claves
     network_mode: none
     restart: "no"
-    logging: *logging
+    logging: *registros
 
   auth_service:
-    image: nutriscore/auth_service:1.0.0
+    image: nutriscore/auth_service:2.0.0
     environment:
-      DATABASE_URL: postgresql://app_auth:${APP_AUTH_DB_PASSWORD}@postgres:5432/nutriscore
-      JWT_PRIVATE_KEY_PATH: /keys/jwt_private.pem
-      SERVICE_CLIENTS: retrain_service:${RETRAIN_CLIENT_SECRET_SHA256}
+      URL_BASE_DATOS: postgresql://app_autenticacion:${CLAVE_BD_AUTENTICACION}@postgres:5432/nutriscore
+      RUTA_CLAVE_JWT: /claves/jwt_privada.pem
+      CLIENTES_DE_SERVICIO: retrain_service:${SECRETO_CLIENTE_ENTRENAMIENTO_SHA256}
       ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-      COOKIE_SECURE: ${COOKIE_SECURE:-true}
-      TRUSTED_PROXY_HOPS: "1"  # el proxy del frontend agrega la IP real del navegador
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      ADMIN_NOMBRE: ${ADMIN_NOMBRE}
+      ADMIN_CONTRASENA: ${ADMIN_CONTRASENA}
+      COOKIE_SEGURA: ${COOKIE_SEGURA:-true}
+      PROXIES_DE_CONFIANZA: "1"  # el proxy del frontend agrega la IP real del navegador
+      PREFIJO_PUBLICO: /api/autenticacion
+      NIVEL_LOG: ${NIVEL_LOG:-INFO}
     volumes:
-      - jwt_keys:/keys:ro
+      - claves_jwt:/claves:ro
     depends_on:
-      migrate: { condition: service_completed_successfully }
-      keygen: { condition: service_completed_successfully }
-    networks: [backend]
+      migraciones: { condition: service_completed_successfully }
+      generar_clave: { condition: service_completed_successfully }
+    networks: [interna]
     restart: unless-stopped
     deploy: { resources: { limits: { memory: 256m } } }
-    logging: *logging
+    logging: *registros
 
   ia_backend:
     build: { context: ., dockerfile: services/ia_backend/Dockerfile }
-    image: nutriscore/ia_backend:1.0.0
+    image: nutriscore/ia_backend:2.0.0
     environment:
-      DATABASE_URL: postgresql://app_ia:${APP_IA_DB_PASSWORD}@postgres:5432/nutriscore
-      JWKS_URL: http://auth_service:8000/.well-known/jwks.json
-      MODELS_DIR: /models
-      INTERNAL_CLIENTS: retrain_service
-      LOG_LEVEL: ${LOG_LEVEL:-INFO}
-    volumes:
-      - models:/models:ro  # solo lectura: ia_backend nunca escribe modelos
+      URL_BASE_DATOS: postgresql://app_ia:${CLAVE_BD_IA}@postgres:5432/nutriscore
+      URL_JWKS: http://auth_service:8000/.well-known/jwks.json
+      CLIENTES_INTERNOS: retrain_service
+      PREFIJO_PUBLICO: /api/ia
+      NIVEL_LOG: ${NIVEL_LOG:-INFO}
     depends_on:
-      migrate: { condition: service_completed_successfully }
+      migraciones: { condition: service_completed_successfully }
       auth_service: { condition: service_healthy }
-    networks: [backend]
+    networks: [interna]
     restart: unless-stopped
     deploy: { resources: { limits: { memory: 768m } } }
-    logging: *logging
+    logging: *registros
 
   retrain_api:
     build: { context: ., dockerfile: services/retrain_service/Dockerfile }
-    image: nutriscore/retrain_service:1.0.0
-    environment: *retrain-env
-    volumes:
-      - models:/models
-      - datasets:/datasets
-      - ./data:/import:ro
+    image: nutriscore/retrain_service:2.0.0
+    environment:
+      <<: *entorno-entrenamiento
+      TAMANO_MAXIMO_CSV_MB: "64"
+      PREFIJO_PUBLICO: /api/entrenamiento
     depends_on:
-      migrate: { condition: service_completed_successfully }
+      migraciones: { condition: service_completed_successfully }
       auth_service: { condition: service_healthy }
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request, sys; sys.exit(urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=2).status != 200)"]
@@ -126,79 +126,69 @@ services:
       timeout: 3s
       start_period: 30s
       retries: 5
-    networks: [backend]
+    networks: [interna]
     restart: unless-stopped
-    deploy: { resources: { limits: { memory: 1g } } }
-    logging: *logging
+    # Validar un CSV de 250.000 filas carga el archivo completo en memoria (pandas).
+    deploy: { resources: { limits: { memory: 2g } } }
+    logging: *registros
 
-  retrain_worker:
-    image: nutriscore/retrain_service:1.0.0
-    command: ["python", "-m", "retrain_service.worker.main"]
+  retrain_trabajador:
+    image: nutriscore/retrain_service:2.0.0
+    command: ["python", "-m", "retrain_service.trabajador.bucle"]
     environment:
-      <<: *retrain-env
-      SERVICE_CLIENT_ID: retrain_service
-      SERVICE_CLIENT_SECRET: ${RETRAIN_CLIENT_SECRET}
-    volumes:
-      - models:/models
-      - datasets:/datasets
+      <<: *entorno-entrenamiento
+      CLIENTE_ID: retrain_service
+      CLIENTE_SECRETO: ${SECRETO_CLIENTE_ENTRENAMIENTO}
     depends_on:
       retrain_api: { condition: service_healthy }
       ia_backend: { condition: service_healthy }
     healthcheck:
-      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/worker.alive') > 120)"]
+      test: ["CMD", "python", "-c", "import os, sys, time; sys.exit(time.time() - os.path.getmtime('/tmp/trabajador.vivo') > 120)"]
       interval: 30s
       timeout: 3s
       start_period: 30s
       retries: 3
-    networks: [backend]
+    networks: [interna]
     restart: unless-stopped
     # Entrenar con el dataset completo necesita memoria; si se queda sin ella, muere solo el
-    # worker y la predicción sigue funcionando.
-    deploy: { resources: { limits: { memory: 3g } } }
-    logging: *logging
-
-  # Uso único: prepara el dataset, lo registra y entrena el primer modelo por el flujo normal.
-  bootstrap:
-    image: nutriscore/retrain_service:1.0.0
-    profiles: ["bootstrap"]
-    command: ["python", "-m", "retrain_service.worker.bootstrap"]
-    environment:
-      DATASETS_DIR: /datasets
-      IMPORT_DIR: /import
-      AUTH_URL: http://auth_service:8000
-      IA_URL: http://ia_backend:8000
-      RETRAIN_API_URL: http://retrain_api:8000
-      ADMIN_EMAIL: ${ADMIN_EMAIL}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
-    volumes:
-      - datasets:/datasets
-      - ./data:/import:ro
-    depends_on:
-      retrain_worker: { condition: service_started }
-    networks: [backend]
-    restart: "no"
-    deploy: { resources: { limits: { memory: 3g } } }
+    # trabajador y las predicciones siguen funcionando.
+    deploy: { resources: { limits: { memory: 4g } } }
+    logging: *registros
 
   frontend:
     build: { context: frontend }
-    image: nutriscore/frontend:1.0.0
+    image: nutriscore/frontend:2.0.0
     ports:
-      - "127.0.0.1:${FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${PUERTO_FRONTEND:-3000}:3000"
     depends_on:
       auth_service: { condition: service_healthy }
       ia_backend: { condition: service_healthy }
-    networks: [backend, edge]
+      retrain_api: { condition: service_healthy }
+    networks: [interna, externa]
     restart: unless-stopped
-    deploy: { resources: { limits: { memory: 256m } } }
-    logging: *logging
+    deploy: { resources: { limits: { memory: 512m } } }
+    logging: *registros
+
+  # Opcional, para ver la base con TablePlus (u otro cliente) usando el usuario de solo lectura
+  # `lector`. Reenvía 127.0.0.1:5433 → postgres:5432; postgres sigue sin puertos propios.
+  #   docker compose --profile visor up -d visor_bd
+  visor_bd:
+    image: alpine/socat:1.8.0.3
+    profiles: ["visor"]
+    command: ["TCP-LISTEN:5432,fork,reuseaddr", "TCP:postgres:5432"]
+    ports:
+      - "127.0.0.1:${PUERTO_VISOR_BD:-5433}:5432"
+    depends_on:
+      postgres: { condition: service_healthy }
+    networks: [interna, externa]
+    restart: unless-stopped
+    logging: *registros
 
 networks:
-  backend:
+  interna:
     internal: true  # sin salida a internet ni puertos publicados
-  edge: {}
+  externa: {}
 
 volumes:
-  pgdata:
-  models:
-  datasets:
-  jwt_keys:
+  datos_postgres:
+  claves_jwt:

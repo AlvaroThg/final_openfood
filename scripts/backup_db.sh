@@ -3,7 +3,7 @@
 #   bash scripts/backup_db.sh            → backups/nutriscore_<AAAAMMDD-HHMMSS>.dump
 # Variable opcional COMPOSE para otro proyecto o archivo, p. ej.
 #   COMPOSE="docker compose -p nutriscore_e2e" bash scripts/backup_db.sh
-# Los modelos (volumen `models`) se respaldan aparte: son archivos inmutables por versión.
+# Incluye todo: usuarios, productos, predicciones, cargas, entrenamientos y modelos (bytea).
 set -euo pipefail
 
 COMPOSE=${COMPOSE:-docker compose}
