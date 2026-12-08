@@ -1,58 +1,62 @@
-# Model card: clasificador Nutri-Score
+# Ficha del modelo: clasificador Nutri-Score
 
-> Las cifras provienen de entrenar con el dataset real. La plataforma también las muestra en la sección **Modelo** (`GET /model/metrics`).
+> Las cifras salen de entrenar con `datos/01_carga_inicial.csv` ([docs/resultados/metricas_modelos.json](resultados/metricas_modelos.json)). La aplicación muestra las del modelo activo en **Modelos**.
 
 ## Uso previsto
 
-- **Para qué sirve:** estimar el grado Nutri-Score (A–E) de un producto envasado a partir de su información nutricional por 100 g.
-- **Uso educativo:** es un trabajo de Sistemas Inteligentes.
+- **Para qué sirve:** estimar el Nutri-Score (A a E) de un producto envasado a partir de su información nutricional por 100 g.
+- **Contexto:** trabajo final de Sistemas Inteligentes.
 - **Qué no es:**
   - no reemplaza el cálculo oficial del Nutri-Score;
   - no es un consejo nutricional;
-  - no debe usarse para decisiones de salud o regulatorias.
+  - no debe usarse para decisiones de salud ni regulatorias.
 
 ## Datos
 
-- **Fuente:** Open Food Facts (Kaggle `openfoodfacts/world-food-facts`), unos 356 mil productos.
-- **Objetivo:** `nutrition_grade_fr`.
-- **Excluidas por fuga de información:** `nutrition-score-fr_100g` y `nutrition-score-uk_100g`. El grado se deriva de ellas por umbrales.
-- **Features:** 18 numéricas por 100 g y 2 categorías PNNS, definidas en `ml/nutriscore/schema.py`.
-- **Limpieza:**
-  - valores fuera de rango físico → faltante;
-  - filas físicamente inconsistentes → se descartan;
-  - filas sin los 5 nutrientes obligatorios de la API → se descartan;
-  - productos duplicados por código → se deduplican.
-- **Particiones:** deterministas por hash del código del producto: 70 % train, 15 % validación (decide la aprobación) y 15 % test (congelado).
+- **Fuente:** Open Food Facts (Kaggle `openfoodfacts/world-food-facts`), 356.027 filas leídas.
+- **Objetivo:** `nutriscore` (en el original, `nutrition_grade_fr`).
+- **Excluidas por fuga de información:** `nutrition-score-fr_100g` y `nutrition-score-uk_100g`, de las que el grado se deriva por umbrales.
+- **Entradas:** 18 numéricas por 100 g y 2 categorías de alimento, definidas en `NUTRIENTES` y `CATEGORIAS` de [ml/entrenamiento_nutriscore.py](../ml/entrenamiento_nutriscore.py). Cinco son obligatorias: energía, grasas saturadas, azúcares, proteínas y sal.
+- **Limpieza:** valores fuera de rango físico → faltante; filas imposibles o sin los obligatorios → descartadas; duplicados por código → se conserva uno.
+- **Carga inicial:** 247.684 productos; con la segunda carga de la demo, 252.684.
+- **División:** por hash del código de barras: 173.656 para entrenar, 37.229 para validar (decide la aprobación) y 36.799 para prueba (solo se informa).
 
 ## Modelo
 
 | Campo | Valor |
 |---|---|
-| Algoritmo de producción | LightGBM con pesos de clase balanceados (`ml/configs/lightgbm.toml`), seed 42 |
+| Algoritmo de producción | LightGBM: 400 árboles, tasa de aprendizaje 0,05, 63 hojas por árbol, pesos de clase balanceados, semilla 42, modo determinista |
 | Líneas base | Árbol de decisión y Random Forest |
-| Preprocesamiento | Mediana + indicador de faltante; categorías normalizadas + one-hot con frecuencia mínima |
-| Artefacto | `models/vX.Y.Z/` inmutable, con hash, metadata, métricas, golden y versiones exactas de las dependencias |
+| Preprocesamiento | Mediana + columna que avisa el faltante; categorías normalizadas + one-hot (las de menos de 50 productos se agrupan) |
+| Guardado | En la base (`modelos.archivo`), con SHA-256, versiones exactas de las librerías y una muestra de control que se verifica al cargar |
 
-## Métricas con el dataset real
+## Métricas (carga inicial)
 
-Entrenado el 23/11/2026 con Open Food Facts. De 356.027 filas leídas quedaron 252.684 tras la limpieza, repartidas en 177.135 para entrenar, 37.989 para validar y 37.560 para test. El detalle completo está en `docs/resultados/metricas_modelos.json`.
-
-| Modelo | F1 macro validación | Accuracy validación | F1 macro test | Tamaño | Política qp-1 |
+| Modelo | F1 macro validación | Exactitud validación | F1 macro prueba | Tamaño | Política `qp-2` |
 |---|---|---|---|---|---|
-| Árbol de decisión | 0.921 | 0.923 | 0.922 | 0.2 MB | Aprobado |
-| Random Forest | 0.888 | 0.892 | 0.891 | 44.9 MB | Rechazado por tamaño |
-| LightGBM | 0.979 | 0.980 | 0.979 | 5.7 MB | Aprobado |
-| LightGBM sin variables de la fórmula | 0.669 | 0.670 | 0.668 | 5.6 MB | Rechazado |
+| **LightGBM** | **0,978** | **0,979** | **0,978** | 5,9 MB | Aprobado |
+| Árbol de decisión | 0,920 | 0,921 | 0,921 | 0,2 MB | Aprobado |
+| Random Forest | 0,888 | 0,891 | 0,890 | 46,5 MB | Rechazado: F1 < 0,90; precisión de B (0,795) y de C (0,8496) y recall de B (0,841) bajo 0,85; más de 20 MB |
 
-- **LightGBM por clase en validación.** Precisión y recall superan 0.95 en las cinco clases. La clase más difícil es B, con precisión 0.958 y recall 0.971.
-- **Errores.** Casi todos son entre grados vecinos, por ejemplo C confundida con B o con D.
-- **Experimento sin la fórmula.** Al quitar energía, grasas saturadas, azúcares, fibra, proteínas, sal y porcentaje de frutas y verduras, el F1 macro baja de 0.979 a 0.669. La diferencia de 0.31 muestra cuánto del resultado viene de aproximar la fórmula.
-- **Advertencia de sesgo.** El grupo frutas y verduras obtiene F1 macro 0.679 en validación, por debajo del umbral de 0.70. Es una advertencia, no bloquea la aprobación.
-- **Calibración pendiente.** El árbol de decisión de referencia ya supera el suelo de 0.80 de qp-1 por 0.12. El suelo debería subir en una política qp-2, justificada con estos resultados. No se modificó qp-1.
+**LightGBM por clase (validación):**
+
+| Grado | Precisión | Recall |
+|---|---|---|
+| A | 0,989 | 0,980 |
+| B | 0,959 | 0,970 |
+| C | 0,968 | 0,973 |
+| D | 0,987 | 0,981 |
+| E | 0,988 | 0,991 |
+
+- **La clase más difícil es B.** Queda entre A y C, que son las que más se le parecen.
+- **Errores entre grados vecinos.** De los 774 errores de LightGBM en validación (37.229 productos), 719 son entre grados vecinos (por ejemplo, C confundida con B o con D) y 55 saltan dos grados o más.
+- **Advertencia por grupo.** *Frutas y verduras* obtiene F1 macro 0,699 en validación, por debajo de 0,80. Es una advertencia: no bloquea la aprobación, pero indica que en ese grupo el modelo es menos confiable. El resto de los grupos está entre 0,905 y 0,986.
+- **Experimento sin las variables de la fórmula** (notebook de la versión 1, 23/11/2026; no se repitió con la versión 2). Al quitar energía, grasas saturadas, azúcares, fibra, proteínas, sal y porcentaje de frutas y verduras, el F1 macro bajó de 0,979 a 0,669. Muestra cuánto del resultado viene de aproximar la fórmula del Nutri-Score.
 
 ## Limitaciones y riesgos
 
-- **Accuracy inflada:** el Nutri-Score es una fórmula sobre casi las mismas variables, así que el modelo aproxima la fórmula. El experimento sin esas variables cuantifica cuánta señal hay fuera de ella.
-- **Sesgo de la fuente:** Open Food Facts es colaborativo y tiene sobrerrepresentación de productos franceses, datos faltantes y errores de carga.
-- **Errores esperables:** se concentran entre grados vecinos (B↔C, C↔D).
-- **Algoritmo vigente:** el modelo refleja el Nutri-Score del momento en que se recolectaron los datos, no el algoritmo revisado de 2023.
+- **Exactitud alta por construcción:** el Nutri-Score es una fórmula sobre casi las mismas variables, así que el modelo la aproxima. El experimento anterior cuantifica cuánta señal hay fuera de ella.
+- **Sesgo de la fuente:** Open Food Facts es colaborativo, con muchos productos franceses, datos faltantes y errores de carga.
+- **Frutas y verduras:** rendimiento más bajo que el resto (ver arriba).
+- **Algoritmo vigente:** el modelo refleja el Nutri-Score de cuando se recolectaron los datos, no la revisión del algoritmo de 2023.
+- **Resultados reales de los usuarios:** se usan para reentrenar sin revisión manual. Un usuario que cargue grados falsos podría sesgar el siguiente modelo; la política de calidad (medida sobre el mismo conjunto de validación) frena un retroceso grande, pero no uno pequeño.
