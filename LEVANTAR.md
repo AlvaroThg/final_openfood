@@ -66,8 +66,9 @@ Cada servicio tiene además `/health`, por ejemplo http://localhost:3000/api/ia/
 
 ```bash
 python -m venv .venv && .venv/Scripts/activate      # en Linux o macOS: source .venv/bin/activate
-pip install -e "ml[dev]" -r services/ia_backend/requirements.txt \
-    -r services/auth_service/requirements.txt -r services/retrain_service/requirements.txt mypy
+pip install -e "ml[dev]"
+pip install -c services/constraints.txt fastapi uvicorn pydantic "pyjwt[crypto]" cryptography \
+    "pwdlib[argon2]" "psycopg[binary]" psycopg-pool alembic sqlalchemy httpx2 mypy
 docker compose -f docker-compose.test.yml up -d --wait   # PostgreSQL de prueba
 pytest
 docker compose -f docker-compose.test.yml down
