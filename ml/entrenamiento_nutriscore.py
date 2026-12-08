@@ -78,8 +78,9 @@ class Nutriente:
     en_formula: bool  # lo usa la fórmula oficial del Nutri-Score
 
 
-def _gramos(columna: str, etiqueta: str, *, obligatorio: bool = False,
-            formula: bool = False) -> Nutriente:
+def _gramos(
+    columna: str, etiqueta: str, *, obligatorio: bool = False, formula: bool = False
+) -> Nutriente:
     # Un nutriente en gramos por 100 g nunca puede ser negativo ni superar 100.
     return Nutriente(columna, etiqueta, "g", 0.0, 100.0, obligatorio, formula)
 
@@ -100,21 +101,54 @@ NUTRIENTES: tuple[Nutriente, ...] = (
     _gramos("hierro_g", "Hierro"),
     _gramos("vitamina_a_g", "Vitamina A"),
     _gramos("vitamina_c_g", "Vitamina C"),
-    Nutriente("frutas_verduras_pct", "Frutas, verduras y frutos secos", "%", 0.0, 100.0,
-              obligatorio=False, en_formula=True),
-    Nutriente("aditivos", "Cantidad de aditivos", "unidades", 0.0, 100.0,
-              obligatorio=False, en_formula=False),
-    Nutriente("aceite_palma", "Ingredientes de aceite de palma", "unidades", 0.0, 20.0,
-              obligatorio=False, en_formula=False),
-    Nutriente("posible_aceite_palma", "Ingredientes que pueden ser de aceite de palma",
-              "unidades", 0.0, 20.0, obligatorio=False, en_formula=False),
+    Nutriente(
+        "frutas_verduras_pct",
+        "Frutas, verduras y frutos secos",
+        "%",
+        0.0,
+        100.0,
+        obligatorio=False,
+        en_formula=True,
+    ),
+    Nutriente(
+        "aditivos",
+        "Cantidad de aditivos",
+        "unidades",
+        0.0,
+        100.0,
+        obligatorio=False,
+        en_formula=False,
+    ),
+    Nutriente(
+        "aceite_palma",
+        "Ingredientes de aceite de palma",
+        "unidades",
+        0.0,
+        20.0,
+        obligatorio=False,
+        en_formula=False,
+    ),
+    Nutriente(
+        "posible_aceite_palma",
+        "Ingredientes que pueden ser de aceite de palma",
+        "unidades",
+        0.0,
+        20.0,
+        obligatorio=False,
+        en_formula=False,
+    ),
 )
 
 # Grupos de alimento (clasificación PNNS de Open Food Facts, traducida). Cada grupo con sus
 # subgrupos. La interfaz los muestra como listas desplegables.
 GRUPOS_ALIMENTO: dict[str, tuple[str, ...]] = {
-    "bebidas": ("bebidas edulcoradas", "jugos de fruta", "nectares de fruta",
-                "bebidas sin azucar", "bebidas azucaradas"),
+    "bebidas": (
+        "bebidas edulcoradas",
+        "jugos de fruta",
+        "nectares de fruta",
+        "bebidas sin azucar",
+        "bebidas azucaradas",
+    ),
     "cereales y papas": ("pan", "cereales de desayuno", "cereales", "legumbres", "papas"),
     "platos preparados": ("platos unicos", "pizzas tartas y quiches", "sandwiches"),
     "grasas y salsas": ("aderezos y salsas", "grasas"),
@@ -136,7 +170,11 @@ COLUMNAS_ENTRADA: tuple[str, ...] = COLUMNAS_NUMERICAS + COLUMNAS_CATEGORICAS  #
 COLUMNAS_OBLIGATORIAS: tuple[str, ...] = tuple(n.columna for n in NUTRIENTES if n.obligatorio)
 COLUMNAS_FORMULA: tuple[str, ...] = tuple(n.columna for n in NUTRIENTES if n.en_formula)
 COLUMNAS_CSV: tuple[str, ...] = (
-    COLUMNA_CODIGO, COLUMNA_NOMBRE, COLUMNA_OBJETIVO, *COLUMNAS_ENTRADA)
+    COLUMNA_CODIGO,
+    COLUMNA_NOMBRE,
+    COLUMNA_OBJETIVO,
+    *COLUMNAS_ENTRADA,
+)
 NUTRIENTE_POR_COLUMNA: dict[str, Nutriente] = {n.columna: n for n in NUTRIENTES}
 
 # Reglas de coherencia entre nutrientes. Una fila que las rompe es físicamente imposible.
@@ -153,19 +191,32 @@ class ReglaCoherencia:
 
 
 REGLAS_COHERENCIA: tuple[ReglaCoherencia, ...] = (
-    ReglaCoherencia("saturadas_mayor_que_grasas",
-                    "Las grasas saturadas superan a las grasas totales",
-                    ("grasas_saturadas_g",), "grasas_g"),
-    ReglaCoherencia("trans_mayor_que_grasas", "Las grasas trans superan a las grasas totales",
-                    ("grasas_trans_g",), "grasas_g"),
-    ReglaCoherencia("azucares_mayor_que_carbohidratos",
-                    "Los azúcares superan a los carbohidratos",
-                    ("azucares_g",), "carbohidratos_g"),
+    ReglaCoherencia(
+        "saturadas_mayor_que_grasas",
+        "Las grasas saturadas superan a las grasas totales",
+        ("grasas_saturadas_g",),
+        "grasas_g",
+    ),
+    ReglaCoherencia(
+        "trans_mayor_que_grasas",
+        "Las grasas trans superan a las grasas totales",
+        ("grasas_trans_g",),
+        "grasas_g",
+    ),
+    ReglaCoherencia(
+        "azucares_mayor_que_carbohidratos",
+        "Los azúcares superan a los carbohidratos",
+        ("azucares_g",),
+        "carbohidratos_g",
+    ),
     # La fibra se excluye: en EE. UU. se informa dentro de los carbohidratos y se contaría dos
     # veces. 105 g deja margen para el redondeo.
-    ReglaCoherencia("suma_mayor_que_100",
-                    "Grasas + carbohidratos + proteínas + sal superan los 100 g por cada 100 g",
-                    ("grasas_g", "carbohidratos_g", "proteinas_g", "sal_g"), 105.0),
+    ReglaCoherencia(
+        "suma_mayor_que_100",
+        "Grasas + carbohidratos + proteínas + sal superan los 100 g por cada 100 g",
+        ("grasas_g", "carbohidratos_g", "proteinas_g", "sal_g"),
+        105.0,
+    ),
 )
 
 
@@ -222,12 +273,23 @@ class ResultadoValidacion:
 
     def mensaje(self) -> str:
         """El resumen que se muestra en la interfaz después de cada carga."""
-        return (
-            f"Se enviaron {_miles(self.filas_enviadas)} filas para carga: "
-            f"se cargaron {_miles(self.cantidad_nuevas)} filas exitosamente, "
-            f"{_miles(self.cantidad_duplicadas)} filas no fueron cargadas por duplicidad y "
-            f"{_miles(self.cantidad_invalidas)} eran inválidas."
+        return mensaje_de_carga(
+            self.filas_enviadas,
+            self.cantidad_nuevas,
+            self.cantidad_duplicadas,
+            self.cantidad_invalidas,
         )
+
+
+def mensaje_de_carga(enviadas: int, nuevas: int, duplicadas: int, invalidas: int) -> str:
+    """'Se enviaron N filas para carga: se cargaron X filas exitosamente, Y filas no fueron
+    cargadas por duplicidad y Z eran inválidas.' Con punto como separador de miles."""
+    return (
+        f"Se enviaron {_miles(enviadas)} filas para carga: "
+        f"se cargaron {_miles(nuevas)} filas exitosamente, "
+        f"{_miles(duplicadas)} filas no fueron cargadas por duplicidad y "
+        f"{_miles(invalidas)} eran inválidas."
+    )
 
 
 def _miles(numero: int) -> str:
@@ -245,8 +307,9 @@ def leer_csv(origen: bytes | str | Path) -> pd.DataFrame:
     try:
         texto = contenido.decode("utf-8-sig")
     except UnicodeDecodeError as error:
-        raise ArchivoInvalidoError("El archivo no está en UTF-8. Guárdalo como CSV UTF-8.") \
-            from error
+        raise ArchivoInvalidoError(
+            "El archivo no está en UTF-8. Guárdalo como CSV UTF-8."
+        ) from error
     primera_linea = texto.split("\n", 1)[0]
     separador = ";" if primera_linea.count(";") > primera_linea.count(",") else ","
     try:
@@ -254,8 +317,11 @@ def leer_csv(origen: bytes | str | Path) -> pd.DataFrame:
     except (pd.errors.ParserError, ValueError) as error:
         raise ArchivoInvalidoError(f"No se pudo leer como CSV: {error}") from error
     tabla.columns = [str(columna).strip().lower() for columna in tabla.columns]
-    faltantes = [c for c in (COLUMNA_CODIGO, COLUMNA_OBJETIVO, *COLUMNAS_OBLIGATORIAS)
-                 if c not in tabla.columns]
+    faltantes = [
+        c
+        for c in (COLUMNA_CODIGO, COLUMNA_OBJETIVO, *COLUMNAS_OBLIGATORIAS)
+        if c not in tabla.columns
+    ]
     if faltantes:
         raise ArchivoInvalidoError(f"Faltan columnas obligatorias: {', '.join(faltantes)}")
     return tabla
@@ -283,16 +349,22 @@ def validar_filas(tabla: pd.DataFrame, codigos_existentes: set[str]) -> Resultad
 
     codigo = texto[COLUMNA_CODIGO]
     marcar_invalida(codigo == "", "Falta el código de barras")
-    marcar_invalida(~codigo.str.fullmatch(PATRON_CODIGO) & (codigo != ""),
-                    "El código '" + codigo.str.slice(0, 50) + "' debe tener solo dígitos "
-                    f"(máximo {LARGO_MAXIMO_CODIGO})")
+    marcar_invalida(
+        ~codigo.str.fullmatch(PATRON_CODIGO) & (codigo != ""),
+        "El código '" + codigo.str.slice(0, 50) + "' debe tener solo dígitos "
+        f"(máximo {LARGO_MAXIMO_CODIGO})",
+    )
 
     grado = texto[COLUMNA_OBJETIVO].str.upper()
     marcar_invalida(grado == "", "Falta el Nutri-Score real")
-    marcar_invalida(~grado.isin(GRADOS) & (grado != ""),
-                    "El Nutri-Score '" + grado.str.slice(0, 10) + "' no es A, B, C, D ni E")
-    marcar_invalida(texto[COLUMNA_NOMBRE].str.len() > LARGO_MAXIMO_NOMBRE,
-                    f"El nombre supera los {LARGO_MAXIMO_NOMBRE} caracteres")
+    marcar_invalida(
+        ~grado.isin(GRADOS) & (grado != ""),
+        "El Nutri-Score '" + grado.str.slice(0, 10) + "' no es A, B, C, D ni E",
+    )
+    marcar_invalida(
+        texto[COLUMNA_NOMBRE].str.len() > LARGO_MAXIMO_NOMBRE,
+        f"El nombre supera los {LARGO_MAXIMO_NOMBRE} caracteres",
+    )
 
     numeros = pd.DataFrame(index=texto.index)
     for nutriente in NUTRIENTES:
@@ -303,17 +375,24 @@ def validar_filas(tabla: pd.DataFrame, codigos_existentes: set[str]) -> Resultad
         numeros[nutriente.columna] = valor
         if nutriente.obligatorio:
             marcar_invalida(celda == "", f"Falta {nutriente.columna} (obligatorio)")
-        marcar_invalida((celda != "") & valor.isna(),
-                        f"{nutriente.columna} = '" + celda.str.slice(0, 20) + "' no es un número")
+        marcar_invalida(
+            (celda != "") & valor.isna(),
+            f"{nutriente.columna} = '" + celda.str.slice(0, 20) + "' no es un número",
+        )
         fuera = (valor < nutriente.minimo) | (valor > nutriente.maximo)
-        marcar_invalida(fuera, f"{nutriente.columna} = " + celda + " está fuera del rango "
-                        f"{nutriente.minimo:g} a {nutriente.maximo:g} {nutriente.unidad}")
+        marcar_invalida(
+            fuera,
+            f"{nutriente.columna} = " + celda + " está fuera del rango "
+            f"{nutriente.minimo:g} a {nutriente.maximo:g} {nutriente.unidad}",
+        )
 
     for columna, permitidos in CATEGORIAS.items():
         celda = texto[columna].str.lower()
         texto[columna] = celda
-        marcar_invalida((celda != "") & ~celda.isin(permitidos),
-                        f"{columna} '" + celda.str.slice(0, 40) + "' no es un valor conocido")
+        marcar_invalida(
+            (celda != "") & ~celda.isin(permitidos),
+            f"{columna} '" + celda.str.slice(0, 40) + "' no es un valor conocido",
+        )
 
     incumplidas = reglas_incumplidas(numeros)
     for regla in REGLAS_COHERENCIA:
@@ -328,28 +407,35 @@ def validar_filas(tabla: pd.DataFrame, codigos_existentes: set[str]) -> Resultad
     repetida = candidata & codigo.where(candidata).duplicated(keep="first")
     primera_fila = numero_fila[candidata].groupby(codigo[candidata]).transform("min")
     primera_fila = primera_fila.reindex(texto.index)
-    motivo.loc[repetida] = ("Código repetido dentro del archivo (ya aparece en la fila "
-                            + primera_fila[repetida].astype(int).astype(str) + ")")
+    motivo.loc[repetida] = (
+        "Código repetido dentro del archivo (ya aparece en la fila "
+        + primera_fila[repetida].astype(int).astype(str)
+        + ")"
+    )
     duplicada = ya_existe | repetida
     nueva = ~invalida & ~duplicada
 
-    filas_nuevas = pd.DataFrame({
-        COLUMNA_CODIGO: codigo[nueva],
-        COLUMNA_NOMBRE: _vacio_a_none(texto.loc[nueva, COLUMNA_NOMBRE]),
-        COLUMNA_OBJETIVO: grado[nueva],
-    })
+    filas_nuevas = pd.DataFrame(
+        {
+            COLUMNA_CODIGO: codigo[nueva],
+            COLUMNA_NOMBRE: _vacio_a_none(texto.loc[nueva, COLUMNA_NOMBRE]),
+            COLUMNA_OBJETIVO: grado[nueva],
+        }
+    )
     for columna in COLUMNAS_NUMERICAS:
         filas_nuevas[columna] = numeros.loc[nueva, columna]
     for columna in COLUMNAS_CATEGORICAS:
         filas_nuevas[columna] = _vacio_a_none(texto.loc[nueva, columna])
 
     rechazada = ~nueva
-    rechazadas = pd.DataFrame({
-        "numero_fila": numero_fila[rechazada].astype(int),
-        "codigo": _vacio_a_none(codigo[rechazada].str.slice(0, LARGO_MAXIMO_CODIGO)),
-        "tipo": np.where(duplicada[rechazada], ESTADO_DUPLICADA, ESTADO_INVALIDA),
-        "motivo": motivo[rechazada],
-    }).reset_index(drop=True)
+    rechazadas = pd.DataFrame(
+        {
+            "numero_fila": numero_fila[rechazada].astype(int),
+            "codigo": _vacio_a_none(codigo[rechazada].str.slice(0, LARGO_MAXIMO_CODIGO)),
+            "tipo": np.where(duplicada[rechazada], ESTADO_DUPLICADA, ESTADO_INVALIDA),
+            "motivo": motivo[rechazada],
+        }
+    ).reset_index(drop=True)
 
     return ResultadoValidacion(
         filas_enviadas=len(texto),
@@ -377,8 +463,10 @@ def validar_entrada(valores: dict[str, Any]) -> list[str]:
                 problemas.append(f"Falta {nutriente.etiqueta.lower()} (obligatorio)")
             continue
         if not nutriente.minimo <= float(valor) <= nutriente.maximo:
-            problemas.append(f"{nutriente.etiqueta} debe estar entre {nutriente.minimo:g} y "
-                             f"{nutriente.maximo:g} {nutriente.unidad}")
+            problemas.append(
+                f"{nutriente.etiqueta} debe estar entre {nutriente.minimo:g} y "
+                f"{nutriente.maximo:g} {nutriente.unidad}"
+            )
     for columna, permitidos in CATEGORIAS.items():
         valor = valores.get(columna)
         if valor is not None and valor not in permitidos:
@@ -393,8 +481,9 @@ def validar_entrada(valores: dict[str, Any]) -> list[str]:
 def tabla_de_entrada(registros: list[dict[str, Any]]) -> pd.DataFrame:
     """Convierte registros (diccionarios) en la tabla que espera el modelo: mismas columnas,
     mismo orden y mismos tipos que en el entrenamiento. Una clave ausente queda vacía (NaN)."""
-    tabla = pd.DataFrame([{c: r.get(c) for c in COLUMNAS_ENTRADA} for r in registros],
-                         columns=list(COLUMNAS_ENTRADA))
+    tabla = pd.DataFrame(
+        [{c: r.get(c) for c in COLUMNAS_ENTRADA} for r in registros], columns=list(COLUMNAS_ENTRADA)
+    )
     for columna in COLUMNAS_NUMERICAS:
         tabla[columna] = pd.to_numeric(tabla[columna], errors="raise").astype("float64")
     for columna in COLUMNAS_CATEGORICAS:
@@ -456,8 +545,9 @@ def normalizar_categorias(tabla: pd.DataFrame) -> pd.DataFrame:
     """Aplica `normalizar_categoria` a todas las columnas de la tabla."""
     tabla = pd.DataFrame(tabla).copy()
     for columna in tabla.columns:
-        tabla[columna] = pd.Series([normalizar_categoria(v) for v in tabla[columna]],
-                                   index=tabla.index, dtype=object)
+        tabla[columna] = pd.Series(
+            [normalizar_categoria(v) for v in tabla[columna]], index=tabla.index, dtype=object
+        )
     return tabla
 
 
@@ -473,17 +563,29 @@ def construir_preprocesamiento() -> ColumnTransformer:
     normalización, "desconocido" si falta y codificación one-hot. No se escala nada: los
     árboles no dependen de la escala de los números."""
     numericas = SimpleImputer(strategy="median", add_indicator=True)
-    categoricas = Pipeline(steps=[
-        ("normalizar", FunctionTransformer(normalizar_categorias, feature_names_out="one-to-one")),
-        ("rellenar", SimpleImputer(strategy="constant", fill_value="desconocido")),
-        ("one_hot", OneHotEncoder(handle_unknown="infrequent_if_exist",
-                                  min_frequency=FRECUENCIA_MINIMA_CATEGORIA,
-                                  sparse_output=False,
-                                  feature_name_combiner=nombre_columna_segura)),
-    ])
+    categoricas = Pipeline(
+        steps=[
+            (
+                "normalizar",
+                FunctionTransformer(normalizar_categorias, feature_names_out="one-to-one"),
+            ),
+            ("rellenar", SimpleImputer(strategy="constant", fill_value="desconocido")),
+            (
+                "one_hot",
+                OneHotEncoder(
+                    handle_unknown="infrequent_if_exist",
+                    min_frequency=FRECUENCIA_MINIMA_CATEGORIA,
+                    sparse_output=False,
+                    feature_name_combiner=nombre_columna_segura,
+                ),
+            ),
+        ]
+    )
     preprocesamiento = ColumnTransformer(
-        [("numericas", numericas, list(COLUMNAS_NUMERICAS)),
-         ("categoricas", categoricas, list(COLUMNAS_CATEGORICAS))],
+        [
+            ("numericas", numericas, list(COLUMNAS_NUMERICAS)),
+            ("categoricas", categoricas, list(COLUMNAS_CATEGORICAS)),
+        ],
         remainder="drop",
         verbose_feature_names_out=False,
     )
@@ -515,19 +617,30 @@ ALGORITMOS: dict[str, Algoritmo] = {
     "lightgbm": Algoritmo(
         nombre="LightGBM",
         descripcion="Boosting de árboles: cada árbol corrige los errores del anterior. "
-                    "Es el modelo de producción: el más preciso y liviano.",
+        "Es el modelo de producción: el más preciso y liviano.",
         clase=LGBMClassifier,
         ajustables={
             "n_arboles": Hiperparametro("n_estimators", "Cantidad de árboles", 400, 50, 1500),
             "tasa_aprendizaje": Hiperparametro(
-                "learning_rate", "Cuánto corrige cada árbol nuevo", 0.05, 0.01, 0.3, entero=False),
+                "learning_rate", "Cuánto corrige cada árbol nuevo", 0.05, 0.01, 0.3, entero=False
+            ),
             "hojas_por_arbol": Hiperparametro(
-                "num_leaves", "Complejidad de cada árbol", 63, 8, 255),
+                "num_leaves", "Complejidad de cada árbol", 63, 8, 255
+            ),
         },
         # deterministic + force_row_wise + n_jobs fijo: mismos datos y semilla → mismo modelo.
-        fijos={"min_child_samples": 20, "subsample": 0.8, "subsample_freq": 1,
-               "colsample_bytree": 0.8, "reg_lambda": 1.0, "class_weight": "balanced",
-               "n_jobs": 4, "deterministic": True, "force_row_wise": True, "verbose": -1},
+        fijos={
+            "min_child_samples": 20,
+            "subsample": 0.8,
+            "subsample_freq": 1,
+            "colsample_bytree": 0.8,
+            "reg_lambda": 1.0,
+            "class_weight": "balanced",
+            "n_jobs": 4,
+            "deterministic": True,
+            "force_row_wise": True,
+            "verbose": -1,
+        },
     ),
     "random_forest": Algoritmo(
         nombre="Random Forest",
@@ -536,20 +649,25 @@ ALGORITMOS: dict[str, Algoritmo] = {
         ajustables={
             "n_arboles": Hiperparametro("n_estimators", "Cantidad de árboles", 150, 20, 400),
             "profundidad_maxima": Hiperparametro(
-                "max_depth", "Preguntas como máximo por árbol", 18, 3, 40),
+                "max_depth", "Preguntas como máximo por árbol", 18, 3, 40
+            ),
         },
-        fijos={"min_samples_leaf": 5, "max_features": "sqrt",
-               "class_weight": "balanced_subsample", "n_jobs": 4},
+        fijos={
+            "min_samples_leaf": 5,
+            "max_features": "sqrt",
+            "class_weight": "balanced_subsample",
+            "n_jobs": 4,
+        },
     ),
     "arbol_decision": Algoritmo(
         nombre="Árbol de decisión",
         descripcion="Un solo árbol de preguntas sí/no. Es la línea base: simple e interpretable.",
         clase=DecisionTreeClassifier,
         ajustables={
-            "profundidad_maxima": Hiperparametro(
-                "max_depth", "Preguntas como máximo", 20, 2, 50),
+            "profundidad_maxima": Hiperparametro("max_depth", "Preguntas como máximo", 20, 2, 50),
             "minimo_por_hoja": Hiperparametro(
-                "min_samples_leaf", "Productos como mínimo en cada hoja", 20, 1, 500),
+                "min_samples_leaf", "Productos como mínimo en cada hoja", 20, 1, 500
+            ),
         },
         fijos={"class_weight": "balanced"},
     ),
@@ -564,27 +682,32 @@ def resolver_hiperparametros(algoritmo: str, pedidos: dict[str, float] | None) -
     """Completa los hiperparámetros con los valores por defecto y verifica sus rangos."""
     if algoritmo not in ALGORITMOS:
         raise ConfiguracionInvalidaError(
-            f"Algoritmo '{algoritmo}' desconocido. Opciones: {', '.join(ALGORITMOS)}")
+            f"Algoritmo '{algoritmo}' desconocido. Opciones: {', '.join(ALGORITMOS)}"
+        )
     ajustables = ALGORITMOS[algoritmo].ajustables
     pedidos = pedidos or {}
     desconocidos = sorted(set(pedidos) - set(ajustables))
     if desconocidos:
         raise ConfiguracionInvalidaError(
-            f"Hiperparámetros no permitidos para {algoritmo}: {', '.join(desconocidos)}")
+            f"Hiperparámetros no permitidos para {algoritmo}: {', '.join(desconocidos)}"
+        )
     resueltos: dict[str, float] = {}
     for nombre, definicion in ajustables.items():
         valor = float(pedidos.get(nombre, definicion.por_defecto))
         if not definicion.minimo <= valor <= definicion.maximo:
             raise ConfiguracionInvalidaError(
-                f"{nombre} debe estar entre {definicion.minimo:g} y {definicion.maximo:g}")
+                f"{nombre} debe estar entre {definicion.minimo:g} y {definicion.maximo:g}"
+            )
         resueltos[nombre] = int(valor) if definicion.entero else valor
     return resueltos
 
 
 def construir_pipeline(algoritmo: str, hiperparametros: dict[str, float]) -> Pipeline:
     definicion = ALGORITMOS[algoritmo]
-    parametros_libreria = {definicion.ajustables[nombre].nombre_libreria: valor
-                           for nombre, valor in hiperparametros.items()}
+    parametros_libreria = {
+        definicion.ajustables[nombre].nombre_libreria: valor
+        for nombre, valor in hiperparametros.items()
+    }
     modelo = definicion.clase(random_state=SEMILLA, **definicion.fijos, **parametros_libreria)
     return Pipeline(steps=[("preprocesamiento", construir_preprocesamiento()), ("modelo", modelo)])
 
@@ -611,8 +734,11 @@ class ResultadoEntrenamiento:
     segundos_entrenamiento: float
 
 
-def entrenar_modelo(tabla: pd.DataFrame, algoritmo: str = "lightgbm",
-                    hiperparametros: dict[str, float] | None = None) -> ResultadoEntrenamiento:
+def entrenar_modelo(
+    tabla: pd.DataFrame,
+    algoritmo: str = "lightgbm",
+    hiperparametros: dict[str, float] | None = None,
+) -> ResultadoEntrenamiento:
     """Divide los datos, entrena con el conjunto de entrenamiento y mide en validación y prueba.
 
     `tabla` necesita las columnas `codigo`, `nutriscore` y las de entrada (COLUMNAS_ENTRADA).
@@ -621,7 +747,8 @@ def entrenar_modelo(tabla: pd.DataFrame, algoritmo: str = "lightgbm",
     if len(tabla) < MINIMO_FILAS_PARA_ENTRENAR:
         raise DatosInsuficientesError(
             f"Se necesitan al menos {MINIMO_FILAS_PARA_ENTRENAR} filas con Nutri-Score real; "
-            f"hay {len(tabla)}.")
+            f"hay {len(tabla)}."
+        )
     conjuntos = dividir_datos(tabla)
     entrenamiento = conjuntos["entrenamiento"]
     faltan = sorted(set(GRADOS) - set(entrenamiento[COLUMNA_OBJETIVO]))
@@ -665,9 +792,11 @@ def calcular_metricas(pipeline: Pipeline, tabla: pd.DataFrame) -> dict[str, Any]
     predichos = pipeline.predict(tabla[list(COLUMNAS_ENTRADA)])
     etiquetas = list(GRADOS)
     precision, recall, f1, soporte = precision_recall_fscore_support(
-        reales, predichos, labels=etiquetas, zero_division=0)
+        reales, predichos, labels=etiquetas, zero_division=0
+    )
     precision_macro, recall_macro, f1_macro, _ = precision_recall_fscore_support(
-        reales, predichos, labels=etiquetas, average="macro", zero_division=0)
+        reales, predichos, labels=etiquetas, average="macro", zero_division=0
+    )
 
     # F1 por grupo de alimento: detecta si el modelo funciona peor para algún tipo de producto.
     por_grupo: dict[str, dict[str, float | int]] = {}
@@ -679,8 +808,15 @@ def calcular_metricas(pipeline: Pipeline, tabla: pd.DataFrame) -> dict[str, Any]
             continue
         por_grupo[str(grupo)] = {
             "soporte": int(del_grupo.sum()),
-            "f1_macro": float(f1_score(reales[del_grupo], predichos[del_grupo],
-                                       labels=etiquetas, average="macro", zero_division=0)),
+            "f1_macro": float(
+                f1_score(
+                    reales[del_grupo],
+                    predichos[del_grupo],
+                    labels=etiquetas,
+                    average="macro",
+                    zero_division=0,
+                )
+            ),
         }
 
     return {
@@ -690,8 +826,12 @@ def calcular_metricas(pipeline: Pipeline, tabla: pd.DataFrame) -> dict[str, Any]
         "recall_macro": float(recall_macro),
         "f1_macro": float(f1_macro),
         "por_clase": {
-            grado: {"precision": float(precision[i]), "recall": float(recall[i]),
-                    "f1": float(f1[i]), "soporte": int(soporte[i])}
+            grado: {
+                "precision": float(precision[i]),
+                "recall": float(recall[i]),
+                "f1": float(f1[i]),
+                "soporte": int(soporte[i]),
+            }
             for i, grado in enumerate(etiquetas)
         },
         "matriz_confusion": {
@@ -750,38 +890,98 @@ class DecisionCalidad:
     criterios: tuple[Criterio, ...]
 
     def a_diccionario(self) -> dict[str, Any]:
-        return {"version_politica": self.version_politica, "aprobado": self.aprobado,
-                "criterios": [asdict(criterio) for criterio in self.criterios]}
+        return {
+            "version_politica": self.version_politica,
+            "aprobado": self.aprobado,
+            "criterios": [asdict(criterio) for criterio in self.criterios],
+        }
 
 
-def evaluar_calidad(metricas_validacion: dict[str, Any], *, f1_modelo_activo: float | None,
-                    tamano_bytes: int, paridad_ok: bool,
-                    politica: PoliticaCalidad = POLITICA_CALIDAD) -> DecisionCalidad:
+def evaluar_calidad(
+    metricas_validacion: dict[str, Any],
+    *,
+    f1_modelo_activo: float | None,
+    tamano_bytes: int,
+    paridad_ok: bool,
+    politica: PoliticaCalidad = POLITICA_CALIDAD,
+) -> DecisionCalidad:
     """Aplica la política al resultado de validación. `f1_modelo_activo` es el F1 macro del
     modelo en uso medido sobre el MISMO conjunto de validación (None si todavía no hay uno)."""
     f1 = metricas_validacion["f1_macro"]
-    criterios = [Criterio("f1_macro_minimo", "F1 macro de validación", f1,
-                          politica.f1_macro_minimo, f1 >= politica.f1_macro_minimo, True)]
+    criterios = [
+        Criterio(
+            "f1_macro_minimo",
+            "F1 macro de validación",
+            f1,
+            politica.f1_macro_minimo,
+            f1 >= politica.f1_macro_minimo,
+            True,
+        )
+    ]
     if f1_modelo_activo is not None:
         piso = f1_modelo_activo - politica.caida_maxima_f1
-        criterios.append(Criterio("sin_retroceso", "No empeora frente al modelo activo", f1,
-                                  round(piso, 4), f1 >= piso, True))
+        criterios.append(
+            Criterio(
+                "sin_retroceso",
+                "No empeora frente al modelo activo",
+                f1,
+                round(piso, 4),
+                f1 >= piso,
+                True,
+            )
+        )
     for grado, clase in metricas_validacion["por_clase"].items():
-        criterios.append(Criterio(f"precision_{grado}", f"Precisión de la clase {grado}",
-                                  clase["precision"], politica.precision_minima_por_clase,
-                                  clase["precision"] >= politica.precision_minima_por_clase, True))
-        criterios.append(Criterio(f"recall_{grado}", f"Recall de la clase {grado}",
-                                  clase["recall"], politica.recall_minimo_por_clase,
-                                  clase["recall"] >= politica.recall_minimo_por_clase, True))
-    criterios.append(Criterio("tamano", "Tamaño del modelo (bytes)", tamano_bytes,
-                              politica.tamano_maximo_bytes,
-                              tamano_bytes <= politica.tamano_maximo_bytes, True))
-    criterios.append(Criterio("paridad", "Predice igual después de guardarlo y recargarlo",
-                              float(paridad_ok), 1.0, paridad_ok, True))
+        criterios.append(
+            Criterio(
+                f"precision_{grado}",
+                f"Precisión de la clase {grado}",
+                clase["precision"],
+                politica.precision_minima_por_clase,
+                clase["precision"] >= politica.precision_minima_por_clase,
+                True,
+            )
+        )
+        criterios.append(
+            Criterio(
+                f"recall_{grado}",
+                f"Recall de la clase {grado}",
+                clase["recall"],
+                politica.recall_minimo_por_clase,
+                clase["recall"] >= politica.recall_minimo_por_clase,
+                True,
+            )
+        )
+    criterios.append(
+        Criterio(
+            "tamano",
+            "Tamaño del modelo (bytes)",
+            tamano_bytes,
+            politica.tamano_maximo_bytes,
+            tamano_bytes <= politica.tamano_maximo_bytes,
+            True,
+        )
+    )
+    criterios.append(
+        Criterio(
+            "paridad",
+            "Predice igual después de guardarlo y recargarlo",
+            float(paridad_ok),
+            1.0,
+            paridad_ok,
+            True,
+        )
+    )
     for grupo, resultado in metricas_validacion.get("por_grupo", {}).items():
-        criterios.append(Criterio(f"grupo_{grupo}", f"F1 macro del grupo {grupo} (advertencia)",
-                                  resultado["f1_macro"], politica.f1_minimo_por_grupo,
-                                  resultado["f1_macro"] >= politica.f1_minimo_por_grupo, False))
+        criterios.append(
+            Criterio(
+                f"grupo_{grupo}",
+                f"F1 macro del grupo {grupo} (advertencia)",
+                resultado["f1_macro"],
+                politica.f1_minimo_por_grupo,
+                resultado["f1_macro"] >= politica.f1_minimo_por_grupo,
+                False,
+            )
+        )
     aprobado = all(criterio.cumple for criterio in criterios if criterio.bloqueante)
     return DecisionCalidad(politica.version, aprobado, tuple(criterios))
 
@@ -820,8 +1020,11 @@ def cargar_modelo(datos: bytes, sha256_esperado: str, librerias: dict[str, str])
     if huella_sha256(datos) != sha256_esperado:
         raise ModeloNoConfiableError("El hash del modelo no coincide con el registrado.")
     instaladas = versiones_librerias()
-    distintas = {nombre: {"entrenamiento": version, "instalada": instaladas.get(nombre)}
-                 for nombre, version in librerias.items() if instaladas.get(nombre) != version}
+    distintas = {
+        nombre: {"entrenamiento": version, "instalada": instaladas.get(nombre)}
+        for nombre, version in librerias.items()
+        if instaladas.get(nombre) != version
+    }
     if distintas:
         raise ModeloNoConfiableError(f"Versiones de librerías distintas: {distintas}")
     return joblib.load(io.BytesIO(datos))
@@ -847,8 +1050,10 @@ def reproduce_muestra_control(pipeline: Pipeline, muestra: dict[str, Any]) -> bo
 def predecir(pipeline: Pipeline, valores: dict[str, Any]) -> tuple[str, dict[str, float]]:
     """Predice el grado de UN producto. Devuelve el grado y la probabilidad de cada clase."""
     probabilidades = pipeline.predict_proba(tabla_de_entrada([valores]))[0]
-    por_grado = {str(grado): round(float(probabilidad), 6)
-                 for grado, probabilidad in zip(pipeline.classes_, probabilidades, strict=True)}
+    por_grado = {
+        str(grado): round(float(probabilidad), 6)
+        for grado, probabilidad in zip(pipeline.classes_, probabilidades, strict=True)
+    }
     return max(por_grado, key=lambda grado: por_grado[grado]), por_grado
 
 
@@ -863,10 +1068,12 @@ def _imprimir_titulo(texto: str) -> None:
 
 def _imprimir_metricas(nombre: str, resultado: ResultadoEntrenamiento) -> None:
     validacion, prueba = resultado.metricas_validacion, resultado.metricas_prueba
-    print(f"{nombre:<20} F1 macro val {validacion['f1_macro']:.3f}"
-          f" · prueba {prueba['f1_macro']:.3f}"
-          f" · exactitud val {validacion['exactitud']:.3f}"
-          f" · {resultado.segundos_entrenamiento:.1f} s")
+    print(
+        f"{nombre:<20} F1 macro val {validacion['f1_macro']:.3f}"
+        f" · prueba {prueba['f1_macro']:.3f}"
+        f" · exactitud val {validacion['exactitud']:.3f}"
+        f" · {resultado.segundos_entrenamiento:.1f} s"
+    )
 
 
 def main(argumentos: list[str] | None = None) -> int:
@@ -874,10 +1081,17 @@ def main(argumentos: list[str] | None = None) -> int:
     lector = argparse.ArgumentParser(description="Entrena el clasificador Nutri-Score con un CSV.")
     lector.add_argument("--csv", type=Path, required=True, help="CSV con Nutri-Score real")
     lector.add_argument("--algoritmo", default="lightgbm", choices=list(ALGORITMOS))
-    lector.add_argument("--comparar", action="store_true",
-                        help="entrena los tres algoritmos y muestra la comparación")
-    lector.add_argument("--salida", type=Path, default=Path("resultados"),
-                        help="carpeta donde guardar el modelo y sus métricas")
+    lector.add_argument(
+        "--comparar",
+        action="store_true",
+        help="entrena los tres algoritmos y muestra la comparación",
+    )
+    lector.add_argument(
+        "--salida",
+        type=Path,
+        default=Path("resultados"),
+        help="carpeta donde guardar el modelo y sus métricas",
+    )
     opciones = lector.parse_args(argumentos)
 
     _imprimir_titulo("1-2. Lectura y validación del CSV")
@@ -900,10 +1114,18 @@ def main(argumentos: list[str] | None = None) -> int:
         datos_modelo = modelo_a_bytes(resultado.pipeline)
         recargado = joblib.load(io.BytesIO(datos_modelo))
         validacion = dividir_datos(datos)["validacion"]
-        paridad = bool(np.array_equal(recargado.predict(validacion[list(COLUMNAS_ENTRADA)]),
-                                      resultado.pipeline.predict(validacion[list(COLUMNAS_ENTRADA)])))
-        decision = evaluar_calidad(resultado.metricas_validacion, f1_modelo_activo=None,
-                                   tamano_bytes=len(datos_modelo), paridad_ok=paridad)
+        paridad = bool(
+            np.array_equal(
+                recargado.predict(validacion[list(COLUMNAS_ENTRADA)]),
+                resultado.pipeline.predict(validacion[list(COLUMNAS_ENTRADA)]),
+            )
+        )
+        decision = evaluar_calidad(
+            resultado.metricas_validacion,
+            f1_modelo_activo=None,
+            tamano_bytes=len(datos_modelo),
+            paridad_ok=paridad,
+        )
         rechazos = [c.nombre for c in decision.criterios if c.bloqueante and not c.cumple]
         estado = "APROBADO" if decision.aprobado else f"RECHAZADO ({', '.join(rechazos)})"
         print(f"{ALGORITMOS[nombre].nombre:<20} {len(datos_modelo) / 1e6:.1f} MB · {estado}")
