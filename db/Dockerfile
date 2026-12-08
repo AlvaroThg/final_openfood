@@ -1,4 +1,4 @@
-# Contenedor `migrate`: aplica las migraciones de Alembic con el usuario app_migrator y termina.
+# Contenedor `migraciones`: aplica las migraciones de Alembic con el usuario app_migraciones y termina.
 # Contexto de build: la raíz del repositorio.
 #   docker build -f db/Dockerfile -t nutriscore/migrate .
 FROM python:3.12.13-slim-bookworm

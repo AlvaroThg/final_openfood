@@ -19,12 +19,13 @@ out/
 next-env.d.ts
 
 # --- Datos y artefactos (pesados o regenerables; nunca en git) ---
+# El TSV de Kaggle (1 GB) se descarga aparte; ver scripts/preparar_csv.py.
 data/raw/*
-data/processed/*
 !data/raw/.gitkeep
-!data/processed/.gitkeep
-models/*
-!models/.gitkeep
+# Carpetas de la versión 1, cuando los modelos y datos eran archivos. Ya no se usan: todo vive
+# en PostgreSQL. Se siguen ignorando por si quedaron copias locales.
+data/processed/
+models/
 
 # --- Secretos ---
 .env

@@ -2,7 +2,7 @@
 # Restaura un backup creado con backup_db.sh sobre la base existente (reemplaza su contenido).
 #   bash scripts/restore_db.sh backups/nutriscore_20261122-120000.dump
 # Recomendado: detener antes los servicios que escriben (docker compose stop auth_service
-# ia_backend retrain_api retrain_worker) y volver a levantarlos al terminar.
+# ia_backend retrain_api retrain_trabajador) y volver a levantarlos al terminar.
 set -euo pipefail
 
 file=${1:?Uso: restore_db.sh <archivo.dump>}

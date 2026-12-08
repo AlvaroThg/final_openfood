@@ -7,8 +7,8 @@
 #
 #   bash scripts/export_schema.sh
 #
-# Requiere Docker y el entorno virtual con alembic instalado (pip install -e "ml[dev]" y las
-# dependencias de services/constraints.txt). En Windows usa Git Bash.
+# Requiere Docker y el entorno virtual con alembic instalado (pip install -r db/requirements.txt
+# -c services/constraints.txt). En Windows usa Git Bash.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -20,9 +20,9 @@ ALEMBIC="${PY%python}alembic"
 
 $COMPOSE up -d --wait
 $COMPOSE exec -T postgres psql -U postgres -qc "DROP DATABASE IF EXISTS $DB WITH (FORCE)"
-$COMPOSE exec -T postgres psql -U postgres -qc "CREATE DATABASE $DB OWNER app_migrator"
+$COMPOSE exec -T postgres psql -U postgres -qc "CREATE DATABASE $DB OWNER app_migraciones"
 
-(cd db && MIGRATIONS_DATABASE_URL="postgresql://app_migrator:test-migrator@127.0.0.1:55432/$DB" \
+(cd db && URL_BD_MIGRACIONES="postgresql://app_migraciones:test-migraciones@127.0.0.1:55432/$DB" \
     "../$ALEMBIC" upgrade head)
 
 mkdir -p docs/database
