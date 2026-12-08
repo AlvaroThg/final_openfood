@@ -1,78 +1,74 @@
 # Ejecución local con Docker Compose
 
-El sistema se ejecuta en local, en cualquier computadora con Docker. No se publica en internet: no hay dominio, TLS público ni Dokploy (ver [ADR 0005](adr/0005-ejecucion-local.md)).
+El sistema corre en local, en cualquier computadora con Docker. No se publica en internet: no hay dominio, TLS público ni Dokploy ([ADR 0005](adr/0005-ejecucion-local.md)). Los pasos para la primera vez están en [LEVANTAR.md](../LEVANTAR.md); este documento explica qué pasa por dentro y cómo operarlo.
 
-## Primer arranque
+## Orden de arranque
 
-1. `python scripts/init_env.py` genera el `.env` con contraseñas aleatorias y muestra la del administrador.
-   - Se ejecuta una sola vez.
-   - El archivo `.env` está en `.gitignore`.
-2. `docker compose up -d --build` construye y levanta los servicios en este orden:
+`docker compose up -d --build` levanta los servicios en este orden; cada uno espera a que el anterior esté sano:
 
-   | Servicio | Qué hace |
-   |---|---|
-   | `postgres` | Arranca y crea los roles con `db/initdb` |
-   | `migrate` | Aplica las migraciones de Alembic y termina |
-   | `keygen` | Crea la clave privada del JWT dentro del volumen `jwt_keys` y termina |
-   | `auth_service` | Arranca y crea el administrador inicial |
-   | `ia_backend`, `retrain_api`, `retrain_worker`, `frontend` | Arrancan después |
+| Servicio | Qué hace | Termina |
+|---|---|---|
+| `postgres` | Crea los usuarios de base con `db/initdb/00_roles.sh` (solo con el volumen vacío) | No |
+| `migraciones` | Aplica las migraciones de Alembic con `app_migraciones` | Sí |
+| `generar_clave` | Crea la clave privada RSA del JWT en el volumen `claves_jwt` (solo si no existe) | Sí |
+| `auth_service` | Crea la cuenta del docente (`ADMIN_EMAIL`) si no existe | No |
+| `ia_backend` | Carga el modelo activo, si hay uno; si no, responde `sin_modelo` | No |
+| `retrain_api`, `retrain_trabajador` | API de cargas y entrenamientos; el trabajador revisa la cola cada 5 s | No |
+| `frontend` | Interfaz y proxy en `127.0.0.1:3000` | No |
 
-3. Coloca los datos en `./data/raw/` (TSV de Kaggle) o en `./data/processed/clean_v1.parquet` (desde el notebook).
-4. `docker compose --profile bootstrap run --rm bootstrap` hace todo el ciclo inicial:
-   1. limpia o copia el dataset;
-   2. lo registra;
-   3. encola un entrenamiento LightGBM y espera al worker;
-   4. el worker evalúa con la política `qp-1` y, si el modelo aprueba, pide la activación a `ia_backend`.
-5. Abre http://localhost:3000.
+La base empieza **vacía**: no hay dataset ni modelo hasta que el admin sube un CSV y entrena desde la interfaz.
 
-Si el modelo **no** aprueba la política de calidad, queda en estado `rejected` y no se activa. No hay atajos: el detalle está en la sección *Modelo* y en `GET /retrain/jobs`.
+## Salud
+
+Cada servicio tiene un `healthcheck` de Docker:
+
+- los servicios HTTP piden su `/health` cada pocos segundos;
+- el trabajador escribe `/tmp/trabajador.vivo` en cada vuelta del bucle y en cada latido mientras entrena; Docker lo da por caído si pasan más de 120 s sin escribirlo;
+- el frontend pide `/`.
+
+`docker compose ps` muestra el estado. El **Panel** de la aplicación consulta `/health` de los tres servicios y lo muestra.
 
 ## Operación
 
-| Tarea | Comando |
+| Tarea | Cómo |
 |---|---|
 | Ver el estado | `docker compose ps` |
-| Logs (JSON, con `request_id`) | `docker compose logs -f ia_backend` |
-| Detener (conserva datos) | `docker compose down` |
-| Reentrenar | Administración → *Entrenar*, o `POST /retrain/jobs` |
-| Activar una versión o volver atrás (rollback) | Administración → *Activar* / *Volver a esta* |
-| Backup | `bash scripts/backup_db.sh` → `backups/nutriscore_<fecha>.dump` |
+| Registros (JSON, con `solicitud_id`) | `docker compose logs -f ia_backend` |
+| Cargar datos | Interfaz → **Datos** → subir CSV |
+| Entrenar | Interfaz → **Entrenar** |
+| Activar un modelo o volver a uno anterior | Interfaz → **Modelos** → *Activar* |
+| Ver la base con TablePlus | `docker compose --profile visor up -d visor_bd` ([docs/database.md](database.md#ver-la-base-con-tableplus)) |
+| Respaldo | `bash scripts/backup_db.sh` → `backups/nutriscore_<fecha>.dump` |
 | Restaurar | `bash scripts/restore_db.sh backups/<archivo>.dump` |
-| Borrar todo (datos incluidos) | `docker compose down -v` y después borrar `.env` |
+| Detener (conserva los datos) | `docker compose down` |
+| Borrar todo, datos incluidos | `docker compose down -v` y después borrar `.env` |
 
-Los modelos viven en el volumen `models`:
-
-- `retrain_service` escribe en él;
-- `ia_backend` lo monta en solo lectura.
-
-Los datasets procesados viven en el volumen `datasets`.
+Un respaldo de PostgreSQL lo incluye todo: usuarios, productos, predicciones, modelos (el archivo de cada modelo está en la base) e historial.
 
 ## Recursos
 
 Límites de memoria definidos en `docker-compose.yml`:
 
-| Servicio | Límite |
-|---|---|
-| `postgres` | 512 MB |
-| `auth_service` | 256 MB |
-| `ia_backend` | 768 MB |
-| `retrain_api` | 1 GB |
-| `retrain_worker` | 3 GB |
-| `frontend` | 256 MB |
+| Servicio | Límite | Por qué |
+|---|---|---|
+| `postgres` | 1 GB | Inserciones masivas de la carga inicial |
+| `auth_service` | 256 MB | Solo cuentas y tokens |
+| `ia_backend` | 768 MB | Un modelo en memoria (LightGBM ocupa 5,9 MB en disco) |
+| `retrain_api` | 2 GB | Lee y valida un CSV de hasta 64 MB con pandas |
+| `retrain_trabajador` | 4 GB | Entrena con todas las filas de la base |
+| `frontend` | 512 MB | Next.js en modo producción |
 
-Si el worker se queda sin memoria al entrenar con el dataset completo, muere solo ese contenedor:
+Si el trabajador se queda sin memoria, muere solo ese contenedor: la predicción sigue funcionando y, al reiniciarse, el entrenamiento en curso se marca como fallido (no tiene latido reciente).
 
-- la predicción sigue funcionando;
-- el trabajo se marca como fallido al reiniciarse el worker.
-
-> Los límites son estimaciones iniciales y no se midieron con el dataset completo. Pendiente: medirlos con `docker stats` durante un entrenamiento real.
+> Los límites no se midieron con `docker stats` durante un entrenamiento completo. El de 4 GB alcanzó para entrenar LightGBM con 247.684 filas en este equipo; con más datos puede hacer falta subirlo.
 
 ## Problemas frecuentes
 
 | Síntoma | Causa y solución |
 |---|---|
-| Al recargar la página se pierde la sesión | El navegador no acepta cookies `Secure` en `http://localhost`. Pon `COOKIE_SECURE=false` en `.env` y ejecuta `docker compose up -d auth_service`. |
-| `/predict` responde *Todavía no hay un modelo activo* | Falta el bootstrap, o el modelo fue rechazado por la política de calidad. |
-| `ia_backend` no queda *healthy* (`MODEL_LOAD_FAILED`) | El artefacto activo no pasó la verificación (hash, dependencias o golden). Activa otra versión desde Administración. |
-| El bootstrap dice *No hay datos* | Falta el TSV en `data/raw/` o el parquet en `data/processed/`. |
-| `docker compose up` pide variables | No existe el `.env`: ejecuta `python scripts/init_env.py`. |
+| `docker compose up` pide variables | Falta el `.env`: `python scripts/init_env.py` |
+| Al recargar la página se pierde la sesión | El navegador rechaza cookies `Secure` en `http://`. Pon `COOKIE_SEGURA=false` en `.env` y `docker compose up -d auth_service` |
+| **Predecir** dice que no hay un modelo activo | Falta el primer entrenamiento, o el modelo fue rechazado por la política de calidad (ver **Modelos**) |
+| `ia_backend` no queda sano (`MODELO_NO_CARGADO`) | El modelo activo no pasó la verificación (hash, librerías o muestra de control). Activa otro desde **Modelos** |
+| La carga de un CSV falla con `ARCHIVO_RECHAZADO` | Faltan columnas obligatorias o el archivo no está en UTF-8. El motivo exacto aparece en la interfaz |
+| `localhost:3000` abre otra aplicación | Otro programa usa el puerto. Usa `127.0.0.1:3000` o cambia `PUERTO_FRONTEND` en `.env` |
