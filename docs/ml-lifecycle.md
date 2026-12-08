@@ -75,6 +75,7 @@ candidato → evaluando → aprobado → activo ⇄ archivado
 - `retrain_service` crea el modelo y lo lleva de `candidato` a `aprobado` o `rechazado`.
 - Solo `ia_backend` lo pasa a `activo`; el que estaba activo pasa a `archivado`. Volver atrás es activar uno `archivado`.
 - La base garantiza las transiciones válidas, un único modelo activo y que quién cambia cada estado sea el servicio correcto (triggers en [docs/database.md](database.md#triggers)). Cada cambio queda en `historial_modelos`.
+- La prueba de punta a punta ([tests/e2e/](../tests/e2e/test_flujo_completo.py)) recorre el ciclo con el sistema levantado: un primer modelo se activa solo al aprobar; un segundo, entrenado sin activar, queda `aprobado`; el admin lo activa (el primero pasa a `archivado`), vuelve al primero y el historial registra cada paso con su email. Mientras un entrenamiento está en cola o en curso, otro pedido recibe `409 ENTRENAMIENTO_EN_CURSO`.
 
 ## 7. Guardado y carga
 
