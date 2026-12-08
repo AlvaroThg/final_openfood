@@ -37,4 +37,4 @@ En la versión 1, el dataset se preparaba fuera del sistema (un notebook generab
 - Desaparecen los volúmenes `models` y `datasets` y el contenedor `bootstrap`.
 - La base crece con cada modelo (unos 6 MB por un LightGBM). La política de calidad limita el tamaño a 20 MB.
 - PostgreSQL no permite `COPY` directo a una tabla con RLS: la carga copia a una tabla temporal y desde ahí inserta con `INSERT ... SELECT`, que sí pasa por las políticas.
-- Reescribir las migraciones obliga a borrar el volumen de la versión 1 (`docker compose down -v`). Está documentado en [LEVANTAR.md](../../LEVANTAR.md).
+- La versión 2 usa volúmenes con otros nombres (`datos_postgres` y `claves_jwt`), así que arranca con una base vacía aunque existan los de la versión 1. Los volúmenes viejos (`pgdata`, `models`, `datasets` y `jwt_keys`) quedan sin uso y se pueden borrar con `docker volume rm`.
