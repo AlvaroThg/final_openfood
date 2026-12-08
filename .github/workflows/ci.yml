@@ -25,6 +25,8 @@ jobs:
             httpx2 mypy
       - name: Lint
         run: ruff check .
+      - name: Formato
+        run: ruff format --check .
       - name: Tipos
         run: >
           mypy services/comun services/auth_service/app
