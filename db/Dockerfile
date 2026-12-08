@@ -20,5 +20,5 @@ COPY db/migrations ./migrations
 RUN useradd --system --uid 10001 --no-create-home appuser
 USER appuser
 
-# Requiere MIGRATIONS_DATABASE_URL=postgresql://app_migrator:<clave>@postgres:5432/nutriscore
+# Requiere URL_BD_MIGRACIONES=postgresql://app_migraciones:<clave>@postgres:5432/nutriscore
 CMD ["alembic", "upgrade", "head"]
