@@ -2,7 +2,8 @@
 frontend (las mismas rutas que usa el navegador).
 
 Recorre el flujo de la demo con una base VACÍA: el admin carga un CSV, entrena, el modelo se
-activa, dos usuarios predicen y cada uno ve solo lo suyo.
+activa, dos usuarios predicen y cada uno ve solo lo suyo; después el admin entrena un segundo
+modelo, lo activa a mano y vuelve al anterior.
 
 Escribe en la base, así que NO se corre contra el sistema de la demo: se levanta uno aparte, con
 otro nombre de proyecto (volúmenes propios) y otro puerto. Ver «Prueba de punta a punta» en
@@ -260,6 +261,63 @@ def test_flujo_de_la_demo(cliente: httpx.Client, admin: dict[str, str]) -> None:
     assert fuera_de_rango.json()["error"]["codigo"] == "OPCIONES_INVALIDAS"
     entrenamientos = cliente.get("/api/entrenamiento/entrenamientos", headers=admin).json()
     assert len(entrenamientos) == 1
+
+    # 12. Segundo modelo sin activar. Mientras entrena, no se acepta otro pedido.
+    pedido = cliente.post(
+        "/api/entrenamiento/entrenamientos",
+        json={
+            "algoritmo": "lightgbm",
+            "hiperparametros": {"n_arboles": 200},
+            "datos": "solo_csv",
+            "activar_si_aprueba": False,
+        },
+        headers=admin,
+    )
+    assert pedido.status_code == 202, pedido.text
+    otro = cliente.post("/api/entrenamiento/entrenamientos", json={}, headers=admin)
+    assert otro.status_code == 409
+    assert otro.json()["error"]["codigo"] == "ENTRENAMIENTO_EN_CURSO"
+    segundo = _esperar_entrenamiento(cliente, admin, pedido.json()["id"])
+    assert segundo["estado"] == "terminado", segundo["error"]
+    assert segundo["activacion"] == "no_solicitada"
+    assert segundo["modelo"]["estado"] == "aprobado"
+    nuevo_id = segundo["modelo"]["id"]
+    assert cliente.get("/api/ia/modelo/activo", headers=ana).json()["id"] == modelo_id
+
+    # 13. El admin lo activa a mano: el anterior queda archivado y las predicciones lo usan.
+    _activar(cliente, admin, nuevo_id, anterior=modelo_id)
+    estados = {m["id"]: m["estado"] for m in _modelos(cliente, admin)}
+    assert estados == {modelo_id: "archivado", nuevo_id: "activo"}
+    respuesta = cliente.post("/api/ia/predicciones", json=PRODUCTO, headers=ana).json()
+    assert respuesta["modelo"]["id"] == nuevo_id
+
+    # 14. Volver al modelo anterior. Activar el que ya está activo no cambia nada.
+    _activar(cliente, admin, modelo_id, anterior=nuevo_id)
+    repetida = cliente.post(f"/api/ia/admin/modelos/{modelo_id}/activar", headers=admin).json()
+    assert repetida["hubo_cambio"] is False
+    estados = {m["id"]: m["estado"] for m in _modelos(cliente, admin)}
+    assert estados == {modelo_id: "activo", nuevo_id: "archivado"}
+
+    # 15. Cada cambio de estado queda en el historial del modelo, con quién lo hizo.
+    detalle = cliente.get(f"/api/ia/admin/modelos/{modelo_id}", headers=admin).json()
+    transiciones = [(c["estado_anterior"], c["estado_nuevo"]) for c in detalle["historial"]]
+    assert transiciones[-3:] == [
+        ("aprobado", "activo"),
+        ("activo", "archivado"),
+        ("archivado", "activo"),
+    ]
+    assert detalle["historial"][-1]["usuario_email"] == os.environ["E2E_ADMIN_EMAIL"]
+
+
+def _activar(cliente: httpx.Client, admin: dict[str, str], id_: int, *, anterior: int) -> None:
+    respuesta = cliente.post(f"/api/ia/admin/modelos/{id_}/activar", headers=admin)
+    assert respuesta.status_code == 200, respuesta.text
+    assert respuesta.json()["hubo_cambio"] is True
+    assert respuesta.json()["anterior_id"] == anterior
+
+
+def _modelos(cliente: httpx.Client, admin: dict[str, str]) -> Any:
+    return cliente.get("/api/ia/admin/modelos", headers=admin).json()
 
 
 def _esperar_entrenamiento(cliente: httpx.Client, admin: dict[str, str], id_: int) -> Any:
