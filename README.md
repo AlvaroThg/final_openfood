@@ -1,107 +1,84 @@
 # OpenFood NutriScore
 
-Plataforma que predice el **Nutri-Score (A–E)** de un producto a partir de sus nutrientes. El modelo se entrena con [Open Food Facts](https://www.kaggle.com/datasets/openfoodfacts/world-food-facts).
+Plataforma que predice el **Nutri-Score (A a E)** de un alimento a partir de sus nutrientes por cada 100 g. Los datos vienen de [Open Food Facts](https://www.kaggle.com/datasets/openfoodfacts/world-food-facts) y el trabajo sigue la metodología **CRISP-ML(Q)**.
 
-Trabajo final de Sistemas Inteligentes. Metodología: **CRISP-ML(Q)**.
+Trabajo final de Sistemas Inteligentes. Todo corre **en local con Docker**: **[LEVANTAR.md](LEVANTAR.md)** explica cómo ponerlo en marcha en cinco minutos.
 
-Todo corre **en local con Docker**, en cualquier computadora (Windows, macOS o Linux). No necesita dominio ni publicación.
+## Qué hace
+
+- **Cargar datos desde la interfaz.** El administrador sube un CSV. Cada fila se revisa contra la base de datos y termina como *nueva* (se guarda), *duplicada* (ese código de barras ya existía o se repite en el archivo) o *inválida* (falta un dato obligatorio o el dato es imposible). Al final se muestra: *Se enviaron N filas para carga: se cargaron X filas exitosamente, Y filas no fueron cargadas por duplicidad y Z eran inválidas.* Las filas rechazadas quedan guardadas con su motivo.
+- **Entrenar desde la interfaz.** Se elige el algoritmo (LightGBM, Random Forest o árbol de decisión), sus hiperparámetros y los datos. El modelo se evalúa con una política de calidad y solo se activa si la aprueba.
+- **Predecir.** Cualquier usuario registrado ingresa los nutrientes y recibe el grado con la probabilidad de cada clase. Después puede escribir el **resultado real**, y esa fila también sirve para el próximo entrenamiento.
+- **Historial.** Cada predicción guarda el grado de la IA, el resultado real y el modelo exacto que la hizo.
+
+**No hay archivos sueltos.** Los productos, las predicciones, los modelos entrenados (el archivo joblib en una columna `bytea`) y sus métricas viven en PostgreSQL. La base empieza vacía.
 
 ## Arquitectura
 
-```
- navegador ──► frontend (Next.js, único puerto: 127.0.0.1:3000)
-                  │  proxy con lista blanca de rutas, red interna de Docker
-      ┌───────────┼──────────────────────┐
-      ▼           ▼                      ▼
- auth_service   ia_backend          retrain_api ──► retrain_worker
- (JWT RS256)    (predicción)        (admin)          (entrena, evalúa,
-      │             │  ▲ activación      │            pide activación)
-      │             │  └─────────────────┼────────────────┘
-      └─────────────┴──────► postgres ◄──┘   (RLS, un usuario por servicio)
+```text
+ navegador ──► frontend (Next.js, único puerto publicado: 3000)
+                  │ proxy con lista blanca: /api/autenticacion · /api/ia · /api/entrenamiento
+      ┌───────────┼────────────────────────┐
+      ▼           ▼                        ▼
+ auth_service   ia_backend            retrain_api ──► retrain_trabajador
+ (JWT RS256)    (predicción,          (cargas CSV,     (entrena, evalúa y
+      │          historial)            entrenamientos)  pide la activación)
+      │             │  ▲ activación         │                 │
+      │             │  └──────────────────────────────────────┘
+      └─────────────┴──────► postgres ◄─────┘   (RLS y un usuario por servicio)
 ```
 
 | Servicio | Responsabilidad |
 |---|---|
-| `frontend` | Interfaz: login, predicción, historial, modelo, administración |
-| `auth_service` | Registro, login, sesiones con refresh rotado, JWT RS256 y JWKS |
-| `ia_backend` | Predicción, historial y activación verificada de modelos aprobados |
-| `retrain_service` | API (datasets y trabajos) + worker (entrena, evalúa con la política de calidad) |
-| `postgres` | Persistencia con RLS y permisos mínimos por servicio |
+| `frontend` | Interfaz: portada, ingreso, predicción, historial, datos, entrenamiento y modelos |
+| `auth_service` | Registro, inicio de sesión, renovación con rotación, JWT RS256 y JWKS |
+| `ia_backend` | Predicción, historial, resultado real y activación verificada de modelos |
+| `retrain_service` | API de cargas y entrenamientos, y trabajador que entrena y evalúa |
+| `postgres` | Persistencia, seguridad por filas (RLS) y permisos mínimos por servicio |
 
-Detalles: [docs/arquitectura.md](docs/arquitectura.md) · Seguridad: [docs/seguridad.md](docs/seguridad.md) · Reglas del proyecto: [AGENTS.md](AGENTS.md).
+Más detalle: [arquitectura](docs/arquitectura.md) · [seguridad](docs/seguridad.md) · [base de datos](docs/database.md) · [API](docs/api.md) · [ciclo de vida del modelo](docs/ml-lifecycle.md) · [ficha del modelo](docs/model_card.md) · [decisiones (ADR)](docs/adr/).
 
-## Puesta en marcha
+## Resultados
 
-Requisitos: **Docker Desktop** (o Docker Engine con Compose v2) y unos 4 GB de RAM libres.
+Entrenados con la carga inicial (247.684 productos; 70 % entrenamiento, 15 % validación y 15 % prueba, separados por código de barras):
 
-```bash
-git clone https://github.com/AlvaroThg/final_openfood.git
-cd final_openfood
+| Modelo | F1 macro validación | F1 macro prueba | Tamaño | Política qp-2 |
+|---|---|---|---|---|
+| **LightGBM** | **0,978** | **0,978** | 5,9 MB | Aprobado |
+| Árbol de decisión | 0,920 | 0,921 | 0,2 MB | Aprobado |
+| Random Forest | 0,888 | 0,890 | 46,5 MB | Rechazado: F1 bajo 0,90, clases B y C bajo 0,85 y más de 20 MB |
 
-# 1. Secretos aleatorios (una sola vez). Muestra el usuario y la contraseña del administrador.
-python scripts/init_env.py
-#    Sin Python: docker run --rm -v "${PWD}:/w" -w /w python:3.12.13-slim-bookworm python scripts/init_env.py
-
-# 2. Levantar el sistema (la primera vez construye las imágenes: varios minutos).
-docker compose up -d --build
-
-# 3. Datos: coloca UNO de estos archivos
-#      data/raw/en.openfoodfacts.org.products.tsv     (el TSV de Kaggle, ~1 GB)
-#      data/processed/clean_v1.parquet                (el parquet que genera el notebook)
-
-# 4. Primer modelo: prepara y registra el dataset, entrena y activa por el flujo normal.
-docker compose --profile bootstrap run --rm bootstrap
-```
-
-Después abre **http://localhost:3000**, crea una cuenta y predice. Con la cuenta del administrador aparece además la sección **Administración**, que permite:
-
-- reentrenar;
-- activar versiones;
-- volver a una versión anterior.
-
-Operación diaria (detener, reentrenar, backups, solución de problemas): [docs/despliegue-local.md](docs/despliegue-local.md).
+La métrica principal es el **F1 macro**: da el mismo peso a las cinco clases aunque tengan distinta cantidad de productos. Fuente: [docs/resultados/metricas_modelos.json](docs/resultados/metricas_modelos.json).
 
 ## Estructura
 
-```
-ml/                 paquete nutriscore (contrato de datos, limpieza, entrenamiento, calidad,
-                    ciclo de vida, artefactos), configs, scripts y el notebook CRISP-ML(Q)
-db/                 roles (initdb) y migraciones Alembic (esquema, permisos, RLS)
+```text
+ml/entrenamiento_nutriscore.py   script único: contrato de datos, validación, pipeline,
+                                 métricas, política de calidad, guardado y carga del modelo
+db/                              roles (initdb) y migraciones Alembic (esquema, permisos, RLS)
 services/
-  common/           svc_common: logs JSON, request id, errores, JWT/JWKS, rate limit, RLS
-  auth_service/     hexagonal: api · application · domain · infrastructure · schemas
-  ia_backend/       idem
-  retrain_service/  app/ (API) y worker/ (entrenamiento, activación, bootstrap)
-frontend/           Next.js (App Router)
-tests/              ml · db · auth · ia_backend · retrain · common · contracts · helpers
-docs/               arquitectura, seguridad, base de datos, API, ML, model card, ADR
-scripts/            init_env.py · backup_db.sh · restore_db.sh
+  comun/                         infraestructura compartida: errores, JWT, JWKS, límites, RLS
+  auth_service/app/              rutas · casos_de_uso · dominio · interfaces · repositorios
+  ia_backend/app/                igual
+  retrain_service/app/           API de cargas y entrenamientos
+  retrain_service/trabajador/    bucle de la cola, entrenamiento y activación
+frontend/                        Next.js 16 (App Router)
+datos/                           los dos CSV de la demo
+tests/                           ml · db · auth · ia · entrenamiento · comun · contratos
+docs/                            documentación, ADR, Swagger exportado y esquema SQL
+scripts/                         init_env · preparar_csv · export_openapi · backup y restore
 ```
 
 ## Pruebas
 
 ```bash
-python -m venv .venv && .venv/Scripts/activate        # Linux/macOS: source .venv/bin/activate
-pip install -e "ml[dev,notebook]"
-pip install -c services/constraints.txt fastapi uvicorn pydantic "pyjwt[crypto]" cryptography \
-    "pwdlib[argon2]" "psycopg[binary]" psycopg-pool alembic sqlalchemy httpx2 mypy
-
-docker compose -f docker-compose.test.yml up -d --wait    # PostgreSQL efímero para integración
-pytest                                                    # unitarias + integración
-ruff check . && mypy services/common/svc_common services/auth_service/app \
-    services/ia_backend/app services/retrain_service
+docker compose -f docker-compose.test.yml up -d --wait   # PostgreSQL efímero
+pytest                                                   # 157 pruebas
+ruff check . && mypy services/comun services/auth_service/app services/ia_backend/app services/retrain_service
 ```
 
-Sin el PostgreSQL de prueba, las pruebas de integración se **omiten con el motivo visible**. En la CI (`REQUIRE_INTEGRATION=1`) fallan.
+Las pruebas de integración usan PostgreSQL real con el usuario de cada servicio, así que también comprueban la RLS y los permisos. Sin el PostgreSQL de prueba se omiten y muestran el motivo; en la CI (`REQUIERE_INTEGRACION=1`) fallan. La instalación de dependencias está en [LEVANTAR.md](LEVANTAR.md#6-pruebas).
 
-## Notebook
+## Licencia de los datos
 
-[`ml/notebooks/nutriscore_crisp_ml_q.ipynb`](ml/notebooks/nutriscore_crisp_ml_q.ipynb) recorre CRISP-ML(Q) con el dataset real:
-
-- análisis exploratorio;
-- demostración de la fuga de información;
-- comparación de árbol de decisión, Random Forest y LightGBM;
-- experimento sin las variables de la fórmula;
-- modelo final.
-
-Se puede abrir en Colab: la primera celda clona el repositorio e instala el paquete. Ciclo de vida del modelo: [docs/ml-lifecycle.md](docs/ml-lifecycle.md).
+Productos de Open Food Facts bajo la [Open Database License (ODbL)](https://opendatacommons.org/licenses/odbl/1-0/).
