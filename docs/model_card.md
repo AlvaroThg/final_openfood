@@ -38,6 +38,8 @@
 | Árbol de decisión | 0,920 | 0,921 | 0,921 | 0,2 MB | Aprobado |
 | Random Forest | 0,888 | 0,891 | 0,890 | 46,5 MB | Rechazado: F1 < 0,90; precisión de B (0,795) y de C (0,8496) y recall de B (0,841) bajo 0,85; más de 20 MB |
 
+**Dentro de la plataforma, con las dos cargas de la demo** (252.684 productos; medición del 08/12/2026 en un sistema aparte): LightGBM con los valores por defecto obtuvo F1 macro 0,979 en validación y se activó. Del pedido al modelo activo pasaron 44,5 s: leer los datos de la base, entrenar, evaluar, guardar y activar.
+
 **LightGBM por clase (validación):**
 
 | Grado | Precisión | Recall |
