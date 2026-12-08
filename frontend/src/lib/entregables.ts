@@ -119,14 +119,14 @@ export const ENTREGABLES: Entregable[] = [
           "ml/entrenamiento_nutriscore.py: el script único de entrenamiento.",
           "db/: migraciones de Alembic (tablas, permisos y seguridad por filas).",
           "frontend/: la interfaz en Next.js.",
-          "tests/: pruebas unitarias y de integración con PostgreSQL real.",
+          "tests/: pruebas unitarias, de integración con PostgreSQL real y de punta a punta con el sistema en Docker.",
           "docs/: arquitectura, seguridad, base de datos, ciclo de vida del modelo, ADR y Swagger exportado.",
         ],
       },
       {
         titulo: "Revisión de código con IA",
         parrafos: [
-          "Cada pull request lo revisa CodeRabbit (configurado en .coderabbit.yaml, en español). Además, GitHub Actions corre lint, tipos, pruebas, build del frontend y de las imágenes Docker.",
+          "Cada pull request lo revisa CodeRabbit (configurado en .coderabbit.yaml, en español). Además, GitHub Actions corre lint, formato, tipos, pruebas, build del frontend y de las imágenes Docker, y con esas imágenes recorre la demo completa (prueba de punta a punta).",
         ],
       },
     ],
