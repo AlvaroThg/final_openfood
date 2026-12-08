@@ -35,4 +35,6 @@ def datos_sinteticos(filas: int = 2500) -> pd.DataFrame:
     for nutriente in ml.NUTRIENTES:
         if nutriente.columna not in tabla:
             tabla[nutriente.columna] = azar.uniform(0, min(nutriente.maximo, 1), filas)
+    # Las grasas trans no pueden superar a las grasas totales (regla de coherencia).
+    tabla["grasas_trans_g"] = np.minimum(tabla["grasas_trans_g"], tabla["grasas_g"])
     return tabla
