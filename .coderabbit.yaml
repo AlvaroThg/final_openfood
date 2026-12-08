@@ -48,6 +48,15 @@ reviews:
         Las pruebas de integración usan PostgreSQL real con el usuario de cada servicio.
         Señala pruebas que solo comprueben un 200 sin revisar el contenido, o que falten casos
         negativos (permisos, otro usuario, datos inválidos).
+    - path: "tests/e2e/**"
+      instructions: >-
+        La prueba de punta a punta escribe en la base: solo debe correr sobre un sistema aparte
+        (scripts/probar_e2e.sh) y omitirse si la base ya tiene datos. Con REQUIERE_E2E=1 una
+        omisión es un error. Debe usar las rutas del proxy del frontend, no los servicios directo.
+    - path: "scripts/**/*.sh"
+      instructions: >-
+        Los scripts deben fallar ante el primer error (set -euo pipefail), no imprimir secretos
+        del .env y, si crean contenedores o volúmenes, borrarlos al terminar.
 
 chat:
   auto_reply: true
