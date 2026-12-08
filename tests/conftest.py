@@ -1,8 +1,7 @@
-"""Fixtures compartidas por las pruebas de integración (tests/db, tests/auth, ...).
+"""Fixtures compartidas por las pruebas que usan PostgreSQL (tests/db, tests/entrenamiento...).
 
-Si el PostgreSQL de prueba no está levantado, las pruebas que lo usan se OMITEN con el motivo
-visible en el resumen (-ra). En CI se define REQUIRE_INTEGRATION=1 para que, en ese caso,
-fallen en lugar de omitirse.
+Si el PostgreSQL de prueba no está levantado, esas pruebas se OMITEN y el motivo se ve en el
+resumen (-ra). En CI se define REQUIERE_INTEGRACION=1 para que fallen en lugar de omitirse.
 """
 
 from __future__ import annotations
@@ -18,44 +17,40 @@ from tests.helpers import pg
 
 
 @pytest.fixture(autouse=True)
-def _emit_info_logs(caplog: pytest.LogCaptureFixture) -> None:
-    """Los servicios loguean en INFO en producción; las pruebas también.
-
-    Con el nivel por defecto de pytest (WARNING) los logs INFO ni se construyen, y un error al
-    armarlos pasa inadvertido. Regresión real: `extra={"created": ...}` (atributo reservado de
-    LogRecord) rompía el arranque de auth_service y ninguna prueba lo detectaba.
-    """
+def _registros_en_info(caplog: pytest.LogCaptureFixture) -> None:
+    """Los servicios registran en INFO; las pruebas también, para que un error al armar un
+    registro (por ejemplo, un atributo reservado en `extra`) no pase inadvertido."""
     caplog.set_level(logging.INFO)
 
 
 @pytest.fixture(scope="session")
-def pg_server() -> None:
-    reason = pg.server_unavailable_reason()
-    if reason is None:
+def servidor_pg() -> None:
+    motivo = pg.motivo_servidor_no_disponible()
+    if motivo is None:
         return
-    message = (
-        f"PostgreSQL de prueba no disponible ({reason}). "
+    mensaje = (
+        f"PostgreSQL de prueba no disponible ({motivo}). "
         "Levántalo con: docker compose -f docker-compose.test.yml up -d --wait"
     )
-    if os.environ.get("REQUIRE_INTEGRATION") == "1":
-        pytest.fail(message)
-    pytest.skip(message)
+    if os.environ.get("REQUIERE_INTEGRACION") == "1":
+        pytest.fail(mensaje)
+    pytest.skip(mensaje)
 
 
 @pytest.fixture(scope="session")
-def migrated_db(pg_server: None) -> Iterator[str]:
+def base_migrada(servidor_pg: None) -> Iterator[str]:
     """Base nueva con todas las migraciones aplicadas; se borra al terminar la sesión."""
-    name = f"nutriscore_test_{uuid.uuid4().hex[:8]}"
-    pg.create_database(name)
+    nombre = f"nutriscore_prueba_{uuid.uuid4().hex[:8]}"
+    pg.crear_base(nombre)
     try:
-        pg.migrate(name)
-        yield name
+        pg.migrar(nombre)
+        yield nombre
     finally:
-        pg.drop_database(name)
+        pg.borrar_base(nombre)
 
 
 @pytest.fixture
-def db(migrated_db: str) -> str:
+def base(base_migrada: str) -> str:
     """La base de la sesión, vacía al empezar cada prueba."""
-    pg.truncate_all(migrated_db)
-    return migrated_db
+    pg.vaciar(base_migrada)
+    return base_migrada
