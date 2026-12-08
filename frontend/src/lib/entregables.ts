@@ -7,7 +7,7 @@ export const REPOSITORIO = "https://github.com/AlvaroThg/final_openfood";
 export const KAGGLE = "https://www.kaggle.com/datasets/openfoodfacts/world-food-facts";
 export const ARCHIVO = (ruta: string) => `${REPOSITORIO}/blob/main/${ruta}`;
 /** Documento CRISP-ML(Q) en Google Docs (cronograma y fases). */
-export const DOCUMENTO_CRISP = "";
+export const DOCUMENTO_CRISP = "https://docs.google.com/document/d/1ORHGjRrOU9F58YCwM1biYh_btyG8W8LIYPCxPVB1OCE/edit";
 
 export type Icono =
   | "datos"
