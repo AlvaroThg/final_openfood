@@ -71,5 +71,6 @@ En Swagger, el botón **Authorize** recibe el `token_acceso` que devuelve `/auth
 
 - [tests/contratos/](../tests/contratos/) comprueba que la API de predicción acepte exactamente las columnas, obligatorios y rangos del modelo, y que el Swagger publicado tenga las rutas principales.
 - [tests/comun/test_tokens.py](../tests/comun/test_tokens.py) fija el formato del JWT.
+- [tests/contratos/test_tipos_frontend.py](../tests/contratos/test_tipos_frontend.py) compara cada interfaz de `frontend/src/lib/tipos.ts` con el esquema Pydantic que la respalda: si un campo aparece o desaparece de un lado y no del otro, la prueba falla y dice cuál.
 - Las pruebas de [tests/auth/](../tests/auth/), [tests/ia/](../tests/ia/) y [tests/entrenamiento/](../tests/entrenamiento/) llaman a cada ruta contra PostgreSQL real, incluidos los casos negativos.
 - [tests/e2e/](../tests/e2e/) llama a las rutas **por el proxy del frontend**, con los servicios en Docker: confirma que los prefijos, los códigos de error, los permisos por rol y el `X-Request-ID` llegan iguales al navegador, y que las rutas internas (`/interno/...`, `/auth/token-servicio`, JWKS) no se pueden alcanzar desde afuera.
