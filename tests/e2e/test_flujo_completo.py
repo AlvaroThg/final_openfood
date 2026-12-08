@@ -197,15 +197,19 @@ def test_flujo_de_la_demo(cliente: httpx.Client, admin: dict[str, str]) -> None:
     assert sum(prediccion["probabilidades"].values()) == pytest.approx(1, abs=1e-6)
     assert prediccion["acierto"] is None
 
-    # 6. Predicción inválida: falta un obligatorio y otro está fuera de rango.
+    # 6. Predicción inválida: falta un obligatorio y otro está fuera de rango. El X-Request-ID
+    #    que manda el navegador vuelve en la respuesta y en el error, para buscarlo en los logs.
+    solicitud = f"e2e-{uuid.uuid4().hex[:8]}"
     invalida = cliente.post(
         "/api/ia/predicciones",
         json={**{k: v for k, v in PRODUCTO.items() if k != "sal_g"}, "azucares_g": 150},
-        headers=ana,
+        headers={**ana, "X-Request-ID": solicitud},
     )
     assert invalida.status_code == 422
     campos = {detalle["campo"][-1] for detalle in invalida.json()["error"]["detalles"]}
     assert {"sal_g", "azucares_g"} <= campos
+    assert invalida.headers["X-Request-ID"] == solicitud
+    assert invalida.json()["error"]["solicitud_id"] == solicitud
 
     # 7. Resultado real: se escribe una sola vez y define el acierto.
     ruta = f"/api/ia/predicciones/{prediccion['id']}/resultado-real"
