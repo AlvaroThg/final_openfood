@@ -73,7 +73,7 @@ scripts/                         init_env · preparar_csv · export_openapi · b
 
 ```bash
 docker compose -f docker-compose.test.yml up -d --wait   # PostgreSQL efímero
-pytest                                                   # 157 pruebas
+pytest                                                   # 182 pruebas
 ruff check . && mypy services/comun services/auth_service/app services/ia_backend/app services/retrain_service
 ```
 
