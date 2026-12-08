@@ -1,36 +1,41 @@
-"""Exporta la especificación OpenAPI de cada servicio y genera páginas Swagger UI.
+"""Guarda la especificación OpenAPI de cada servicio y una página Swagger que se abre sin servidor.
 
-    python scripts/export_openapi.py
+    docker compose up -d                 # el sistema tiene que estar levantado
+    python scripts/export_openapi.py     # [--base http://127.0.0.1:3000]
 
 Salida en docs/swagger/
-    <servicio>.openapi.json   especificación OpenAPI 3
-    <servicio>.html           Swagger UI con la especificación incrustada, se abre con doble clic
+    <servicio>.openapi.json   especificación OpenAPI 3, tal como la sirve el servicio
+    <servicio>.html           Swagger UI con la especificación incrustada (doble clic para abrir)
     index.html                enlaces a los tres servicios
 
-No necesita base de datos ni servicios levantados: solo importa las aplicaciones y lee sus rutas.
+Lee las especificaciones por el proxy del frontend, igual que el navegador. Así lo exportado es
+exactamente lo que está corriendo, sin crear aplicaciones falsas. Solo usa la biblioteca estándar.
 """
 
 from __future__ import annotations
 
+import argparse
 import json
 import sys
+import urllib.request
 from pathlib import Path
-from typing import Any
-from unittest.mock import MagicMock
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path[:0] = [str(ROOT), str(ROOT / "ml"), str(ROOT / "services" / "common")]
-
-OUT = ROOT / "docs" / "swagger"
+RAIZ = Path(__file__).resolve().parents[1]
+SALIDA = RAIZ / "docs" / "swagger"
+SERVICIOS = {
+    "auth_service": "/api/autenticacion",
+    "ia_backend": "/api/ia",
+    "retrain_service": "/api/entrenamiento",
+}
 SWAGGER_CSS = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui.min.css"
 SWAGGER_JS = "https://cdnjs.cloudflare.com/ajax/libs/swagger-ui/5.17.14/swagger-ui-bundle.min.js"
 
-PAGE = """<!doctype html>
+PAGINA = """<!doctype html>
 <html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{title}</title>
+  <title>{titulo}</title>
   <link rel="stylesheet" href="{css}">
 </head>
 <body>
@@ -44,66 +49,46 @@ PAGE = """<!doctype html>
 """
 
 
-def build_apps() -> dict[str, Any]:
-    """Crea cada aplicación con dependencias vacías: solo hace falta que registren sus rutas."""
-    from services.auth_service.app.container import Container as AuthContainer
-    from services.auth_service.app.main import create_app as auth_app
-    from services.auth_service.app.settings import AuthSettings
-    from services.ia_backend.app.container import Container as IaContainer
-    from services.ia_backend.app.main import create_app as ia_app
-    from services.ia_backend.app.settings import IaSettings
-    from services.retrain_service.app.container import build_container
-    from services.retrain_service.app.main import create_app as retrain_app
-    from services.retrain_service.app.settings import RetrainSettings
-
-    stub: Any = MagicMock()
-    auth = auth_app(
-        AuthContainer.create(
-            AuthSettings(database_url="postgresql://x", private_key_pem=b""),
-            auth=stub,
-            issuer=stub,
-            health_check=lambda: None,
-        )
-    )
-    ia = ia_app(
-        IaContainer.create(
-            IaSettings(database_url="postgresql://x", jwks_url="http://x/jwks"),
-            registry=stub,
-            store=stub,
-            prediction_repo=stub,
-            key_resolver=lambda _kid: None,
-            health_check=lambda: None,
-        )
-    )
-    retrain = retrain_app(
-        build_container(
-            RetrainSettings(database_url="postgresql://x"), pool=stub, key_resolver=lambda _k: None
-        )
-    )
-    return {"auth_service": auth, "ia_backend": ia, "retrain_service": retrain}
+def leer_especificacion(base: str, prefijo: str) -> dict[str, object]:
+    url = f"{base}{prefijo}/openapi.json"
+    if not url.startswith(("http://", "https://")):
+        raise SystemExit(f"--base debe empezar con http:// o https:// ({base})")
+    with urllib.request.urlopen(url, timeout=10) as respuesta:  # noqa: S310 (esquema revisado)
+        datos: dict[str, object] = json.load(respuesta)
+    return datos
 
 
-def main() -> int:
-    OUT.mkdir(parents=True, exist_ok=True)
-    links = []
-    for name, app in build_apps().items():
-        spec = app.openapi()
-        (OUT / f"{name}.openapi.json").write_text(
-            json.dumps(spec, indent=2, ensure_ascii=False), encoding="utf-8"
+def main(argumentos: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--base", default="http://127.0.0.1:3000")
+    args = parser.parse_args(argumentos)
+    sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[union-attr]
+
+    SALIDA.mkdir(parents=True, exist_ok=True)
+    enlaces = []
+    for nombre, prefijo in SERVICIOS.items():
+        especificacion = leer_especificacion(args.base, prefijo)
+        (SALIDA / f"{nombre}.openapi.json").write_text(
+            json.dumps(especificacion, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
         )
-        # "</" dentro de un script cerraría la etiqueta: se escapa.
-        inline = json.dumps(spec, ensure_ascii=False).replace("</", "<\\/")
-        (OUT / f"{name}.html").write_text(
-            PAGE.format(title=f"{name} API", css=SWAGGER_CSS, js=SWAGGER_JS, spec=inline),
+        # "</" dentro de un <script> cerraría la etiqueta: se escapa.
+        incrustada = json.dumps(especificacion, ensure_ascii=False).replace("</", "<\\/")
+        info = especificacion.get("info")
+        titulo = str(info.get("title", nombre)) if isinstance(info, dict) else nombre
+        (SALIDA / f"{nombre}.html").write_text(
+            PAGINA.format(titulo=titulo, css=SWAGGER_CSS, js=SWAGGER_JS, spec=incrustada),
             encoding="utf-8",
         )
-        links.append(
-            f'<li><a href="{name}.html">{name}</a> · <a href="{name}.openapi.json">json</a></li>'
+        enlaces.append(
+            f'<li><a href="{nombre}.html">{titulo}</a> · '
+            f'<a href="{nombre}.openapi.json">openapi.json</a></li>'
         )
-        print(f"{name}: {len(spec['paths'])} rutas")
-    (OUT / "index.html").write_text(
-        '<!doctype html><meta charset="utf-8"><title>API NutriScore</title>'
-        f"<h1>API NutriScore</h1><ul>{''.join(links)}</ul>",
+        rutas = especificacion.get("paths", {})
+        print(f"{nombre}: {len(rutas) if isinstance(rutas, dict) else 0} rutas")
+    (SALIDA / "index.html").write_text(
+        '<!doctype html><html lang="es"><meta charset="utf-8">'
+        "<title>API OpenFood NutriScore</title>"
+        f"<h1>API OpenFood NutriScore</h1><ul>{''.join(enlaces)}</ul></html>\n",
         encoding="utf-8",
     )
     return 0

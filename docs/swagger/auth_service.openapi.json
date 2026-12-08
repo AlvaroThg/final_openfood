@@ -1,20 +1,28 @@
 {
   "openapi": "3.1.0",
   "info": {
-    "title": "auth_service",
-    "summary": "Registro, login, sesiones y emisión de JWT RS256 (JWKS).",
-    "version": "1.0.0"
+    "title": "OpenFood NutriScore · Autenticación",
+    "description": "\nCuentas de usuario, inicio de sesión y emisión de tokens JWT firmados con **RS256**.\n\n* El token de acceso dura 15 minutos y viaja en `Authorization: Bearer ...`.\n* La sesión se renueva con una cookie `httpOnly`; cada renovación entrega un token nuevo y,\n  si alguien reutiliza uno viejo, se cierra la sesión completa.\n* Los demás servicios verifican los tokens con la clave pública de `/.well-known/jwks.json`.\n",
+    "version": "2.0.0"
   },
+  "servers": [
+    {
+      "url": "/api/autenticacion"
+    }
+  ],
   "paths": {
-    "/auth/register": {
+    "/auth/registro": {
       "post": {
-        "summary": "Register",
-        "operationId": "register_auth_register_post",
+        "tags": [
+          "Cuentas"
+        ],
+        "summary": "Crear una cuenta (rol usuario)",
+        "operationId": "registrar_auth_registro_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/RegisterRequest"
+                "$ref": "#/components/schemas/Registro"
               }
             }
           },
@@ -26,7 +34,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
+                  "$ref": "#/components/schemas/UsuarioPublico"
                 }
               }
             }
@@ -36,7 +44,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -46,7 +54,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -56,7 +64,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -66,7 +74,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -74,15 +82,18 @@
         }
       }
     },
-    "/auth/login": {
+    "/auth/iniciar-sesion": {
       "post": {
-        "summary": "Login",
-        "operationId": "login_auth_login_post",
+        "tags": [
+          "Cuentas"
+        ],
+        "summary": "Iniciar sesión",
+        "operationId": "iniciar_sesion_auth_iniciar_sesion_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/LoginRequest"
+                "$ref": "#/components/schemas/InicioDeSesion"
               }
             }
           },
@@ -94,7 +105,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
+                  "$ref": "#/components/schemas/Token"
                 }
               }
             }
@@ -104,7 +115,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -114,7 +125,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -124,7 +135,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -132,13 +143,16 @@
         }
       }
     },
-    "/auth/refresh": {
+    "/auth/renovar-sesion": {
       "post": {
-        "summary": "Refresh",
-        "operationId": "refresh_auth_refresh_post",
+        "tags": [
+          "Cuentas"
+        ],
+        "summary": "Renovar el token de acceso (usa la cookie de sesión)",
+        "operationId": "renovar_sesion_auth_renovar_sesion_post",
         "parameters": [
           {
-            "name": "refresh_token",
+            "name": "sesion",
             "in": "cookie",
             "required": false,
             "schema": {
@@ -150,7 +164,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Refresh Token"
+              "title": "Sesion"
             }
           }
         ],
@@ -160,7 +174,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
+                  "$ref": "#/components/schemas/Token"
                 }
               }
             }
@@ -169,7 +183,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             },
@@ -179,7 +193,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             },
@@ -189,7 +203,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             },
@@ -198,13 +212,16 @@
         }
       }
     },
-    "/auth/logout": {
+    "/auth/cerrar-sesion": {
       "post": {
-        "summary": "Logout",
-        "operationId": "logout_auth_logout_post",
+        "tags": [
+          "Cuentas"
+        ],
+        "summary": "Cerrar sesión",
+        "operationId": "cerrar_sesion_auth_cerrar_sesion_post",
         "parameters": [
           {
-            "name": "refresh_token",
+            "name": "sesion",
             "in": "cookie",
             "required": false,
             "schema": {
@@ -216,7 +233,7 @@
                   "type": "null"
                 }
               ],
-              "title": "Refresh Token"
+              "title": "Sesion"
             }
           }
         ],
@@ -237,81 +254,74 @@
         }
       }
     },
-    "/auth/me": {
+    "/auth/usuario-actual": {
       "get": {
-        "summary": "Me",
-        "operationId": "me_auth_me_get",
-        "parameters": [
-          {
-            "name": "authorization",
-            "in": "header",
-            "required": false,
-            "schema": {
-              "anyOf": [
-                {
-                  "type": "string"
-                },
-                {
-                  "type": "null"
-                }
-              ],
-              "title": "Authorization"
-            }
-          }
+        "tags": [
+          "Cuentas"
         ],
+        "summary": "Quién soy (según el token)",
+        "operationId": "usuario_actual_auth_usuario_actual_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserResponse"
+                  "$ref": "#/components/schemas/UsuarioPublico"
                 }
               }
             }
           },
           "401": {
+            "description": "Unauthorized",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
-            },
-            "description": "Unauthorized"
+            }
           },
           "422": {
+            "description": "Unprocessable Entity",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
-            },
-            "description": "Unprocessable Entity"
+            }
           },
           "429": {
+            "description": "Too Many Requests",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
-            },
-            "description": "Too Many Requests"
+            }
           }
-        }
+        },
+        "security": [
+          {
+            "Token de acceso": []
+          }
+        ]
       }
     },
-    "/auth/token": {
+    "/auth/token-servicio": {
       "post": {
-        "summary": "Service Token",
-        "operationId": "service_token_auth_token_post",
+        "tags": [
+          "Interno"
+        ],
+        "summary": "Token para que un servicio hable con otro",
+        "operationId": "token_de_servicio_auth_token_servicio_post",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ServiceTokenRequest"
+                "$ref": "#/components/schemas/CredencialesDeServicio"
               }
             }
           },
@@ -323,7 +333,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/TokenResponse"
+                  "$ref": "#/components/schemas/Token"
                 }
               }
             }
@@ -333,7 +343,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -343,7 +353,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -353,7 +363,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -363,7 +373,10 @@
     },
     "/.well-known/jwks.json": {
       "get": {
-        "summary": "Jwks",
+        "tags": [
+          "Interno"
+        ],
+        "summary": "Clave pública para verificar los tokens",
         "operationId": "jwks__well_known_jwks_json_get",
         "responses": {
           "200": {
@@ -371,7 +384,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/JwksResponse"
+                  "$ref": "#/components/schemas/Jwks"
                 }
               }
             }
@@ -381,15 +394,18 @@
     },
     "/health": {
       "get": {
-        "summary": "Health",
-        "operationId": "health_health_get",
+        "tags": [
+          "Salud"
+        ],
+        "summary": "¿Está vivo el servicio y llega a la base de datos?",
+        "operationId": "salud_health_get",
         "responses": {
           "200": {
             "description": "Successful Response",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/HealthResponse"
+                  "$ref": "#/components/schemas/Salud"
                 }
               }
             }
@@ -399,7 +415,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ErrorResponse"
+                  "$ref": "#/components/schemas/RespuestaDeError"
                 }
               }
             }
@@ -410,76 +426,7 @@
   },
   "components": {
     "schemas": {
-      "ErrorBody": {
-        "properties": {
-          "code": {
-            "type": "string",
-            "title": "Code"
-          },
-          "message": {
-            "type": "string",
-            "title": "Message"
-          },
-          "request_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Request Id"
-          }
-        },
-        "type": "object",
-        "required": [
-          "code",
-          "message",
-          "request_id"
-        ],
-        "title": "ErrorBody"
-      },
-      "ErrorResponse": {
-        "properties": {
-          "error": {
-            "$ref": "#/components/schemas/ErrorBody"
-          }
-        },
-        "type": "object",
-        "required": [
-          "error"
-        ],
-        "title": "ErrorResponse"
-      },
-      "HTTPValidationError": {
-        "properties": {
-          "detail": {
-            "items": {
-              "$ref": "#/components/schemas/ValidationError"
-            },
-            "type": "array",
-            "title": "Detail"
-          }
-        },
-        "type": "object",
-        "title": "HTTPValidationError"
-      },
-      "HealthResponse": {
-        "properties": {
-          "status": {
-            "type": "string",
-            "const": "ok",
-            "title": "Status"
-          }
-        },
-        "type": "object",
-        "required": [
-          "status"
-        ],
-        "title": "HealthResponse"
-      },
-      "Jwk": {
+      "ClavePublica": {
         "properties": {
           "kty": {
             "type": "string",
@@ -518,13 +465,107 @@
           "n",
           "e"
         ],
-        "title": "Jwk"
+        "title": "ClavePublica",
+        "description": "Una clave del JWKS. Los nombres de campo son los del estándar (RFC 7517)."
       },
-      "JwksResponse": {
+      "CredencialesDeServicio": {
+        "properties": {
+          "cliente_id": {
+            "type": "string",
+            "maxLength": 64,
+            "minLength": 3,
+            "pattern": "^[a-z][a-z0-9_]+$",
+            "title": "Cliente Id"
+          },
+          "secreto": {
+            "type": "string",
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Secreto"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cliente_id",
+          "secreto"
+        ],
+        "title": "CredencialesDeServicio"
+      },
+      "DetalleDeError": {
+        "properties": {
+          "codigo": {
+            "type": "string",
+            "title": "Codigo"
+          },
+          "mensaje": {
+            "type": "string",
+            "title": "Mensaje"
+          },
+          "solicitud_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Solicitud Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "codigo",
+          "mensaje",
+          "solicitud_id"
+        ],
+        "title": "DetalleDeError"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "InicioDeSesion": {
+        "properties": {
+          "email": {
+            "type": "string",
+            "maxLength": 254,
+            "minLength": 1,
+            "title": "Email",
+            "examples": [
+              "ana@ejemplo.com"
+            ]
+          },
+          "contrasena": {
+            "type": "string",
+            "maxLength": 128,
+            "minLength": 1,
+            "title": "Contrasena"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "email",
+          "contrasena"
+        ],
+        "title": "InicioDeSesion"
+      },
+      "Jwks": {
         "properties": {
           "keys": {
             "items": {
-              "$ref": "#/components/schemas/Jwk"
+              "$ref": "#/components/schemas/ClavePublica"
             },
             "type": "array",
             "title": "Keys"
@@ -534,35 +575,9 @@
         "required": [
           "keys"
         ],
-        "title": "JwksResponse"
+        "title": "Jwks"
       },
-      "LoginRequest": {
-        "properties": {
-          "email": {
-            "type": "string",
-            "maxLength": 254,
-            "minLength": 1,
-            "title": "Email",
-            "examples": [
-              "ana@ejemplo.com"
-            ]
-          },
-          "password": {
-            "type": "string",
-            "maxLength": 128,
-            "minLength": 1,
-            "title": "Password"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "email",
-          "password"
-        ],
-        "title": "LoginRequest"
-      },
-      "RegisterRequest": {
+      "Registro": {
         "properties": {
           "email": {
             "type": "string",
@@ -573,71 +588,95 @@
               "ana@ejemplo.com"
             ]
           },
-          "password": {
+          "nombre": {
+            "type": "string",
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Nombre",
+            "examples": [
+              "Ana Pérez"
+            ]
+          },
+          "contrasena": {
             "type": "string",
             "maxLength": 128,
             "minLength": 12,
-            "title": "Password"
+            "title": "Contrasena"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
           "email",
-          "password"
+          "nombre",
+          "contrasena"
         ],
-        "title": "RegisterRequest"
+        "title": "Registro"
       },
-      "ServiceTokenRequest": {
+      "RespuestaDeError": {
         "properties": {
-          "client_id": {
-            "type": "string",
-            "maxLength": 64,
-            "minLength": 3,
-            "pattern": "^[a-z][a-z0-9_]+$",
-            "title": "Client Id"
-          },
-          "client_secret": {
-            "type": "string",
-            "maxLength": 256,
-            "minLength": 1,
-            "title": "Client Secret"
+          "error": {
+            "$ref": "#/components/schemas/DetalleDeError"
           }
         },
-        "additionalProperties": false,
         "type": "object",
         "required": [
-          "client_id",
-          "client_secret"
+          "error"
         ],
-        "title": "ServiceTokenRequest"
+        "title": "RespuestaDeError"
       },
-      "TokenResponse": {
+      "Salud": {
         "properties": {
-          "access_token": {
+          "estado": {
             "type": "string",
-            "title": "Access Token"
+            "const": "ok",
+            "title": "Estado"
           },
-          "token_type": {
+          "servicio": {
+            "type": "string",
+            "const": "auth_service",
+            "title": "Servicio",
+            "default": "auth_service"
+          },
+          "base_de_datos": {
+            "type": "string",
+            "const": "ok",
+            "title": "Base De Datos",
+            "default": "ok"
+          }
+        },
+        "type": "object",
+        "required": [
+          "estado"
+        ],
+        "title": "Salud"
+      },
+      "Token": {
+        "properties": {
+          "token_acceso": {
+            "type": "string",
+            "title": "Token Acceso"
+          },
+          "tipo": {
             "type": "string",
             "const": "bearer",
-            "title": "Token Type",
+            "title": "Tipo",
             "default": "bearer"
           },
-          "expires_in": {
+          "expira_en_s": {
             "type": "integer",
-            "title": "Expires In",
-            "description": "Segundos de validez del access token"
+            "title": "Expira En S",
+            "description": "Segundos de validez del token de acceso"
           }
         },
         "type": "object",
         "required": [
-          "access_token",
-          "expires_in"
+          "token_acceso",
+          "expira_en_s"
         ],
-        "title": "TokenResponse"
+        "title": "Token"
       },
-      "UserResponse": {
+      "UsuarioPublico": {
         "properties": {
           "id": {
             "type": "string",
@@ -648,22 +687,27 @@
             "type": "string",
             "title": "Email"
           },
-          "role": {
+          "nombre": {
+            "type": "string",
+            "title": "Nombre"
+          },
+          "rol": {
             "type": "string",
             "enum": [
-              "user",
+              "usuario",
               "admin"
             ],
-            "title": "Role"
+            "title": "Rol"
           }
         },
         "type": "object",
         "required": [
           "id",
           "email",
-          "role"
+          "nombre",
+          "rol"
         ],
-        "title": "UserResponse"
+        "title": "UsuarioPublico"
       },
       "ValidationError": {
         "properties": {
@@ -705,6 +749,27 @@
         ],
         "title": "ValidationError"
       }
+    },
+    "securitySchemes": {
+      "Token de acceso": {
+        "type": "http",
+        "description": "Pega el token_acceso que devuelve /auth/iniciar-sesion",
+        "scheme": "bearer"
+      }
     }
-  }
+  },
+  "tags": [
+    {
+      "name": "Cuentas",
+      "description": "Registro, inicio y cierre de sesión."
+    },
+    {
+      "name": "Interno",
+      "description": "Solo para otros servicios de la plataforma."
+    },
+    {
+      "name": "Salud",
+      "description": "Estado del servicio."
+    }
+  ]
 }
