@@ -74,6 +74,13 @@ pytest
 docker compose -f docker-compose.test.yml down
 ```
 
+**Prueba de punta a punta.** Recorre la demo completa por el proxy del frontend: carga de CSV con duplicadas e inválidas, entrenamiento, activación, predicción válida e inválida, resultado real e historial de dos usuarios. Corre sobre un sistema aparte (proyecto `nutriscore_e2e`, puerto 3100) que el script crea y borra al terminar; la base de la demo no se toca.
+
+```bash
+docker compose build              # si todavía no construiste las imágenes
+bash scripts/probar_e2e.sh        # unos 15 s una vez levantado
+```
+
 ## Problemas frecuentes
 
 | Síntoma | Solución |
