@@ -55,4 +55,4 @@ Thumbs.db
 .qodo/
 
 # --- Salida del script de entrenamiento ejecutado a mano ---
-resultados/
+/resultados/
