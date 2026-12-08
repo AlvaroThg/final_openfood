@@ -35,8 +35,10 @@ branch_labels = None
 depends_on = None
 
 ROLES = "app_autenticacion, app_ia, app_entrenamiento, lector"
-TODAS = ("usuarios, sesiones, cargas_csv, filas_rechazadas, productos, entrenamientos, modelos,"
-         " historial_modelos")
+TODAS = (
+    "usuarios, sesiones, cargas_csv, filas_rechazadas, productos, entrenamientos, modelos,"
+    " historial_modelos"
+)
 
 UPGRADE = f"""
 -- ============================================================ conexión y esquema
