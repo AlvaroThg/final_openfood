@@ -43,12 +43,12 @@ Las pruebas de [tests/comun/test_tokens.py](../tests/comun/test_tokens.py) cubre
 - **Contra qué no protege:** un servicio comprometido, que puede fijar cualquier `app.usuario_id`. Ahí protegen los permisos mínimos: por ejemplo, `app_ia` no puede leer contraseñas ni sesiones, ni borrar productos, ni cambiar los nutrientes de una predicción.
 - **Primera capa:** la autorización en la aplicación. El historial filtra por usuario de forma explícita, y solo un admin puede pedir el de todos.
 
-Las pruebas de [tests/db/test_rls.py](../tests/db/test_rls.py) y [tests/db/test_privilegios.py](../tests/db/test_privilegios.py) se conectan con el usuario real de cada servicio y comprueban este aislamiento.
+Las pruebas de [tests/db/test_rls.py](../tests/db/test_rls.py) y [tests/db/test_privilegios.py](../tests/db/test_privilegios.py) se conectan con el usuario real de cada servicio y comprueban este aislamiento. La prueba de punta a punta lo repite desde afuera: un usuario no ve la predicción de otro ni pidiéndola por su id ni con `todas=true`, y recibe `403 SIN_PERMISO` en cada ruta de administración.
 
 ## Superficie expuesta
 
 - **Puertos:** `127.0.0.1:3000` (frontend) y, solo si se activa el perfil `visor`, `127.0.0.1:5433` para TablePlus con el usuario `lector`.
-- **Proxy:** reenvía una lista blanca de rutas (`frontend/next.config.ts`). `/interno/*` y `/auth/token-servicio` no son accesibles desde el navegador.
+- **Proxy:** reenvía una lista blanca de rutas (`frontend/next.config.ts`). `/interno/*`, `/auth/token-servicio` y el JWKS no son accesibles desde el navegador; [tests/e2e/](../tests/e2e/test_flujo_completo.py) lo comprueba contra el sistema levantado.
 - **Red `interna`:** tiene `internal: true`, así que los servicios no tienen salida a internet.
 - **Contenedores:** corren con un usuario sin privilegios (uid 10001 en Python, `node` en el frontend).
 
