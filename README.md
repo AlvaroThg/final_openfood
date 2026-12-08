@@ -64,20 +64,22 @@ services/
   retrain_service/trabajador/    bucle de la cola, entrenamiento y activación
 frontend/                        Next.js 16 (App Router)
 datos/                           los dos CSV de la demo
-tests/                           ml · db · auth · ia · entrenamiento · comun · contratos
+tests/                           ml · db · auth · ia · entrenamiento · comun · contratos · e2e
 docs/                            documentación, ADR, Swagger exportado y esquema SQL
-scripts/                         init_env · preparar_csv · export_openapi · backup y restore
+scripts/                         init_env · preparar_csv · export_openapi · backup y restore · probar_e2e
 ```
 
 ## Pruebas
 
 ```bash
 docker compose -f docker-compose.test.yml up -d --wait   # PostgreSQL efímero
-pytest                                                   # 182 pruebas
+pytest                                                   # 182 pruebas + 4 de punta a punta
 ruff check . && mypy services/comun services/auth_service/app services/ia_backend/app services/retrain_service
 ```
 
 Las pruebas de integración usan PostgreSQL real con el usuario de cada servicio, así que también comprueban la RLS y los permisos. Sin el PostgreSQL de prueba se omiten y muestran el motivo; en la CI (`REQUIERE_INTEGRACION=1`) fallan. La instalación de dependencias está en [LEVANTAR.md](LEVANTAR.md#6-pruebas).
+
+La prueba de punta a punta (`bash scripts/probar_e2e.sh`) levanta un sistema aparte con las imágenes construidas, recorre la demo completa por el proxy del frontend (carga de CSV, entrenamiento, activación, predicción, resultado real, historial de dos usuarios y vuelta a un modelo anterior) y lo borra al terminar. Sin ese sistema, `pytest` la omite. La CI la corre después de construir las imágenes.
 
 ## Licencia de los datos
 
