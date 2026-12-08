@@ -29,3 +29,14 @@ Opción 3, con estos elementos:
 - **Errores del código:** la RLS los cubre, como un filtro olvidado o un ID manipulado.
 - **Servicio comprometido:** la RLS no lo detiene, porque ese servicio puede fijar otro `app.user_id`. Lo limitan los permisos mínimos.
 - **Transacciones:** cada consulta corre dentro de una transacción con el contexto fijado, lo que agrega un *round-trip* más por transacción.
+
+## Actualización (2026-12-08)
+
+La decisión se mantiene con el esquema de la versión 2:
+
+- **Usuarios de base:** `app_autenticacion`, `app_ia`, `app_entrenamiento` y uno nuevo, `lector`, de solo lectura, para abrir la base con TablePlus. El dueño es `app_migraciones`, que solo usa el contenedor `migraciones`.
+- **RLS:** en `productos` (antes `predictions`) y `entrenamientos` (antes `retrain_jobs`), con `FORCE ROW LEVEL SECURITY`. El contexto se fija con `app.usuario_id`, `app.rol` y `app.solicitud_id`.
+- `productos` guarda tanto las filas de CSV como las predicciones; las políticas separan los dos casos: con `app_ia` cada usuario ve solo sus predicciones, y con `app_entrenamiento` solo un admin carga filas de CSV.
+- Los triggers siguen restringiendo quién activa un modelo (solo `app_ia`) y quién lo evalúa (solo `app_entrenamiento`).
+
+[tests/db/](../../tests/db/) se conecta con cada usuario y prueba el aislamiento, los permisos y los triggers.
