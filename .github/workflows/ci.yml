@@ -57,7 +57,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Configuración de compose
         run: |
-          python scripts/init_env.py --output .env
+          python scripts/init_env.py --salida .env
           docker compose config --quiet
       - name: Build de todas las imágenes
         run: docker compose build
