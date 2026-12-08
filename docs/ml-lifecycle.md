@@ -1,88 +1,103 @@
 # Ciclo de vida de ML
 
-Cómo se construye, evalúa, aprueba y versiona un modelo. Código: paquete `nutriscore` (`ml/nutriscore`).
+Cómo entra un dato, cómo se entrena, evalúa, aprueba y activa un modelo. Todo el código de ML está en **un solo archivo**: [ml/entrenamiento_nutriscore.py](../ml/entrenamiento_nutriscore.py). Los servicios importan sus funciones; no existe una segunda copia de las reglas.
 
 ## 1. Datos
 
-| Paso | Regla | Módulo |
-|---|---|---|
-| Columnas | Solo las del contrato (`schema.RAW_COLUMNS`, 22 de 163). Excluidas: `nutrition-score-fr_100g` y `nutrition-score-uk_100g` (fuga: el grado se deriva del puntaje por umbrales) y `sodium_100g` (redundante con la sal). | `schema.py` |
-| Carga | Por bloques de 50 000 filas, como texto, y conversión explícita a número. | `cleaning.py` |
-| Objetivo | `nutrition_grade_fr` → `grade` en mayúsculas. Fila sin grado A–E: se descarta. | `cleaning.py` |
-| Fuera de rango | El valor pasa a NaN (es un faltante; no se inventa un valor). | `schema.range_violations` |
-| Inconsistencias | Grasas saturadas o trans > grasas; azúcares > carbohidratos; grasas + carbohidratos + proteínas + sal > 105 g. La fila se descarta. Las mismas reglas producen un 400 en la API. | `schema.consistency_violations` |
-| Obligatorios | Si falta energía, grasas saturadas, azúcares, proteínas o sal, la fila se descarta. La API siempre recibe esos campos; entrenar con ellos imputados crearía *train/serve skew*. | `cleaning.py` |
-| Duplicados | Por `code`, se conserva el último. | `cleaning.finalize` |
-| Inmutabilidad | Un dataset procesado (`clean_vN.parquet`) nunca se sobrescribe; su SHA-256 queda registrado. | `scripts/prepare_data.py` |
+**Origen.** El dataset de Kaggle *Open Food Facts* (`en.openfoodfacts.org.products.tsv`, 356.027 filas y 163 columnas). `scripts/preparar_csv.py` lo convierte en los dos CSV de la demo (`datos/`), con columnas en español:
 
-## 2. Particiones
-
-- La partición es **determinista por hash del código** (`SPLIT_SALT = nutriscore-split-v1`): 70 % train, 15 % validación y 15 % test.
-- Un producto queda siempre en la misma partición, también en versiones futuras del dataset. Así ningún producto de test termina en un entrenamiento futuro.
-- **Validación**: decide la aprobación.
-- **Test**: congelado; solo se reporta y nunca se usa para elegir modelos ni hiperparámetros.
-- Para explorar se usa una **muestra estratificada** de 80 000 filas de train. El modelo final se entrena con el split de train completo.
-
-## 3. Modelos
-
-| Configuración | Rol |
+| Paso | Regla |
 |---|---|
-| `configs/decision_tree.toml` | Línea base interpretable |
-| `configs/random_forest.toml` | Ensamble por bagging |
-| `configs/lightgbm.toml` | Candidato a producción |
-| `configs/lightgbm_sin_formula.toml` | Experimento 2, solo notebook; no cumple el contrato de la API |
+| Columnas | 23 del original: código, nombre, el grado (`nutrition_grade_fr` → `nutriscore`), 18 nutrientes por 100 g y dos categorías de alimento (PNNS). Se excluyen `nutrition-score-fr_100g` y `nutrition-score-uk_100g` porque el grado se deriva de ese puntaje (sería **fuga de información**) y `sodium_100g` por ser redundante con la sal. |
+| Objetivo | Fila sin grado A a E: se descarta. |
+| Fuera de rango | El valor pasa a faltante; no se inventa un valor. |
+| Obligatorios | Si falta energía, grasas saturadas, azúcares, proteínas o sal, la fila se descarta. La API siempre pide esos cinco: entrenar con ellos imputados haría que el modelo vea datos distintos de los que recibe al predecir. |
+| Coherencia | Grasas saturadas o trans > grasas totales; azúcares > carbohidratos; grasas + carbohidratos + proteínas + sal > 105 g. La fila se descarta. |
+| Duplicados | Por código de barras; se conserva la última aparición. |
 
-- Todas usan el mismo pipeline: mediana + indicador de faltante, normalización de categorías + one-hot y pesos de clase.
-- La configuración (algoritmo, hiperparámetros, semilla y features) se guarda completa en `metadata.json`.
+**Carga en el sistema.** El admin sube el CSV desde la interfaz y `validar_filas` clasifica cada fila con **las mismas reglas** (sección 2 del script). Las inválidas no se cargan y quedan con su motivo; las duplicadas (código ya cargado o repetido en el archivo) tampoco. El resultado de la demo:
 
-## 4. Política de calidad (`quality.py`, versión `qp-1`)
+| Archivo | Enviadas | Nuevas | Duplicadas | Inválidas |
+|---|---|---|---|---|
+| `01_carga_inicial.csv` | 247.684 | 247.684 | 0 | 0 |
+| `02_carga_nueva.csv` | 6.000 | 5.000 | 600 | 400 |
+
+**Datos de entrenamiento.** Todas las filas de `productos` con `nutriscore_real`: las de los CSV y las predicciones a las que un usuario les escribió el resultado real. El admin puede elegir *solo CSV*.
+
+## 2. División
+
+- **Determinista por hash del código de barras** (`SAL_DIVISION = nutriscore-split-v1`): 70 % entrenamiento, 15 % validación y 15 % prueba.
+- Un producto cae siempre en el mismo conjunto, también cuando se agregan datos. Así un producto de prueba nunca termina entrenando un modelo futuro, y la división se reproduce sin guardar índices.
+- **Validación** decide la aprobación. **Prueba** solo se informa: nunca se usa para elegir el algoritmo, los hiperparámetros ni para aprobar.
+
+## 3. Pipeline y algoritmos
+
+Todo el preprocesamiento va **dentro** del pipeline y se guarda con el modelo, así la predicción aplica exactamente las mismas transformaciones:
+
+- **numéricas:** el faltante se rellena con la mediana y se agrega una columna que avisa que faltaba;
+- **categóricas:** normalización, `desconocido` si falta y one-hot (las categorías con menos de 50 productos se agrupan);
+- sin escalado: los árboles no dependen de la escala.
+
+| Algoritmo | Papel | Hiperparámetros ajustables (por defecto · rango) |
+|---|---|---|
+| LightGBM | Modelo de producción | `n_arboles` 400 · 50–1500; `tasa_aprendizaje` 0,05 · 0,01–0,3; `hojas_por_arbol` 63 · 8–255 |
+| Random Forest | Ensamble por votación | `n_arboles` 150 · 20–400; `profundidad_maxima` 18 · 3–40 |
+| Árbol de decisión | Línea base interpretable | `profundidad_maxima` 20 · 2–50; `minimo_por_hoja` 20 · 1–500 |
+
+Los tres usan pesos de clase balanceados y la semilla 42. LightGBM corre en modo determinista: los mismos datos y la misma semilla dan el mismo modelo. Un valor fuera de rango se rechaza antes de encolar el entrenamiento.
+
+## 4. Métricas
+
+Exactitud, precisión, recall y F1 por clase y macro, matriz de confusión y F1 por grupo de alimento (grupos con al menos 200 productos). La **métrica principal es el F1 macro**: las cinco clases pesan lo mismo aunque tengan distinta cantidad de productos, así que un modelo que descuide una clase chica no puede esconderlo detrás de una exactitud alta.
+
+## 5. Política de calidad (versión `qp-2`)
 
 | Criterio | Umbral | Tipo |
 |---|---|---|
-| F1 macro (validación) | ≥ 0,80 | Bloqueante |
-| Sin regresión | F1 macro ≥ F1 del modelo activo − 0,01 | Bloqueante |
-| Recall y precisión por clase | ≥ 0,70 en cada una de A–E | Bloqueante |
-| Tamaño del artefacto | ≤ 20 MB | Bloqueante |
-| Paridad | Predicciones idénticas tras guardar y recargar | Bloqueante |
-| F1 por grupo (`pnns_groups_1`, soporte ≥ 200) | ≥ 0,70 | Advertencia de sesgo |
+| F1 macro (validación) | ≥ 0,90 | Bloqueante |
+| Sin retroceso | F1 macro ≥ F1 del modelo activo − 0,01, medidos sobre el mismo conjunto de validación | Bloqueante |
+| Precisión y recall por clase | ≥ 0,85 en cada una de A a E | Bloqueante |
+| Tamaño del modelo | ≤ 20 MB (se guarda en la base y se carga en memoria) | Bloqueante |
+| Paridad | Predice igual después de guardarlo y volver a cargarlo | Bloqueante |
+| F1 por grupo de alimento | ≥ 0,80 | Advertencia, no bloquea |
 
-**Justificación.**
+**Por qué estos umbrales.** `qp-1` (F1 ≥ 0,80 y 0,70 por clase) resultó demasiado permisiva con los datos reales. En `qp-2`, el suelo de F1 queda en 0,90 porque el árbol de decisión, la línea base más simple, obtuvo 0,921: un modelo de producción debe ser al menos tan bueno como ella. El mínimo por clase (0,85) sale de la peor clase de esa línea base (precisión de B: 0,861). Un cambio de umbral crea una versión nueva de la política; cada modelo guarda con cuál fue evaluado.
 
-- *F1 macro y métricas por clase*: las clases están desbalanceadas, y un modelo que ignore una clase minoritaria puede tener accuracy alta.
-- *Tamaño*: el modelo se sirve en un contenedor con RAM limitada.
-- *Paridad*: garantiza que lo que se evaluó es lo que se despliega.
+**Ningún modelo se aprueba por una sola métrica:** tiene que cumplir todos los criterios bloqueantes.
 
-> ⚠️ **Umbrales provisionales.** Se calibran con la línea base del notebook. El suelo de F1 debe quedar por encima del F1 del árbol de decisión. Si cambian, se crea `qp-2`; no se edita `qp-1`. Cada modelo registra la política con la que fue evaluado.
+## 6. Estados de un modelo
 
-## 5. Estados de un modelo (`lifecycle.py`)
-
-```
-candidate → evaluating → approved → active → archived
-                 └→ rejected (final)           ↑______|  (rollback)
+```text
+candidato → evaluando → aprobado → activo ⇄ archivado
+                      ↘ rechazado (final)
 ```
 
-- `retrain_service` mueve un modelo de `candidate` a `approved` o `rejected`.
-- Solo `ia_backend` activa un modelo (`approved`/`archived` → `active`); al hacerlo, el activo anterior pasa a `archived`.
-- La base de datos garantiza que haya un único modelo activo, y todas las actualizaciones son condicionales al estado esperado.
+- `retrain_service` crea el modelo y lo lleva de `candidato` a `aprobado` o `rechazado`.
+- Solo `ia_backend` lo pasa a `activo`; el que estaba activo pasa a `archivado`. Volver atrás es activar uno `archivado`.
+- La base garantiza las transiciones válidas, un único modelo activo y que quién cambia cada estado sea el servicio correcto (triggers en [docs/database.md](database.md#triggers)). Cada cambio queda en `historial_modelos`.
 
-## 6. Artefactos (`artifacts.py`)
+## 7. Guardado y carga
 
-```
-models/v1.1.0/  model.joblib · metadata.json · metrics.json · golden.json
-```
+- El pipeline se serializa con `joblib` y se guarda en `modelos.archivo` (`bytea`) con su SHA-256, las versiones de `scikit-learn`, `lightgbm`, `numpy`, `pandas` y `joblib`, y una **muestra de control** de 50 entradas de validación con sus probabilidades.
+- Antes de cargarlo, `ia_backend` comprueba el hash (`joblib` ejecuta código al deserializar), que las versiones de las librerías sean idénticas y que el modelo reproduzca la muestra de control. Si algo falla, el modelo no se usa.
+- Cada predicción guarda el `modelo_id` exacto que la hizo.
 
-- **Inmutables**: se escriben en un directorio temporal y se renombran al final; nunca quedan a medio escribir.
-- **Hash**: el SHA-256 se verifica **antes** de deserializar, porque `joblib` ejecuta código al cargar.
-- **Dependencias**: `scikit-learn`, `lightgbm`, `numpy` y `joblib` deben coincidir exactamente; si no, la carga falla.
-- **`golden.json`**: contiene entradas y probabilidades esperadas. `ia_backend` lo verifica al activar un modelo.
-- **Separación**: el artefacto guarda los *hechos* del entrenamiento. La *decisión* de la política vive en la base de datos (`model_versions`); `scripts/train.py` la escribe en `vX.Y.Z.gate.json` cuando trabaja sin base de datos.
+## 8. Resultados con la carga inicial
 
-## 7. Reproducir un modelo fuera de la plataforma
+| Modelo | F1 macro validación | F1 macro prueba | Tamaño | Tiempo de entrenamiento | `qp-2` |
+|---|---|---|---|---|---|
+| **LightGBM** | **0,978** | **0,978** | 5,9 MB | 18,5 s | Aprobado |
+| Árbol de decisión | 0,920 | 0,921 | 0,2 MB | 3,0 s | Aprobado |
+| Random Forest | 0,888 | 0,890 | 46,5 MB | 12,2 s | Rechazado |
+
+Detalle por clase y matrices de confusión: [docs/resultados/metricas_modelos.json](resultados/metricas_modelos.json). Ficha del modelo: [docs/model_card.md](model_card.md).
+
+## 9. Reproducir fuera de la plataforma
 
 ```bash
 pip install -e "ml[dev]"
-python ml/scripts/prepare_data.py --input data/raw/en.openfoodfacts.org.products.tsv \
-    --output data/processed/clean_v1.parquet
-python ml/scripts/train.py --config ml/configs/lightgbm.toml --data data/processed/clean_v1.parquet \
-    --dataset-version v1 --models-dir models --version 1.0.0
+python ml/entrenamiento_nutriscore.py --csv datos/01_carga_inicial.csv              # LightGBM
+python ml/entrenamiento_nutriscore.py --csv datos/01_carga_inicial.csv --comparar   # los tres
 ```
+
+Valida el CSV con las mismas reglas, divide, entrena, imprime las métricas y la decisión de la política, y guarda el modelo y sus métricas en `resultados/` (fuera de git).
