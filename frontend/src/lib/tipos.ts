@@ -1,5 +1,6 @@
 // Tipos de los contratos HTTP del backend. Son copia fiel de los esquemas Pydantic de cada
 // servicio (services/*/app/esquemas); si un esquema cambia, este archivo cambia con él.
+// tests/contratos/test_tipos_frontend.py compara los campos de cada interfaz con su esquema.
 // Swagger de cada servicio: /api/autenticacion/docs, /api/ia/docs, /api/entrenamiento/docs.
 
 export type Grado = "A" | "B" | "C" | "D" | "E";
