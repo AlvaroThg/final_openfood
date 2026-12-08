@@ -170,7 +170,15 @@ docker compose run --rm migraciones          # aplica las pendientes (también c
 | `scripts/backup_db.sh` | `pg_dump` en formato custom y verifica el archivo con `pg_restore --list` |
 | `scripts/restore_db.sh` | `pg_restore --clean --single-transaction`; pide confirmación |
 
-> El procedimiento de restauración se probó con el esquema de la versión 1 (22/11/2026). Con el esquema actual no se volvió a probar.
+**Restauración probada con el esquema actual (08/12/2026),** sobre un sistema aparte (`-p nutriscore_e2e`) para no tocar la demo:
+
+1. Se cargó la base con `scripts/probar_e2e.sh`: 30.101 productos, 250 filas rechazadas, un modelo LightGBM activo y predicciones de dos usuarios.
+2. `backup_db.sh` generó un respaldo de 7,9 MB, que incluye el modelo guardado como bytes.
+3. Se borraron los volúmenes (`down -v`), se levantó una base nueva y vacía, se detuvieron los servicios que escriben y se ejecutó `restore_db.sh`.
+4. Antes y después coinciden las cantidades de filas de las 8 tablas, el SHA-256 del modelo activo, las 8 políticas RLS, las 2 tablas con `FORCE ROW LEVEL SECURITY`, los 5 triggers, el dueño de las tablas y la versión de Alembic.
+5. Con los servicios de nuevo arriba, `ia_backend` cargó y verificó el modelo, el admin inició sesión y predijo, y vio las predicciones de antes.
+
+Para usarlo con ese sistema aparte: `COMPOSE="docker compose -p nutriscore_e2e --env-file <archivo>" bash scripts/backup_db.sh`.
 
 ## Esquema en SQL
 
