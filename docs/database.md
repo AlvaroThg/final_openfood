@@ -10,7 +10,7 @@ PostgreSQL 16. La base **empieza vacía**: el primer dato entra cuando el admin 
 
 ## Diagrama
 
-Ocho tablas en tres áreas. La misma información está en la página [/entregables/base-de-datos](http://localhost:3000/entregables/base-de-datos) de la aplicación.
+Ocho tablas en tres áreas. La misma información está en [docs/diagramas/modelo-datos.excalidraw](diagramas/modelo-datos.excalidraw) (se abre en https://excalidraw.com con *Open*) y en la página `/entregables/base-de-datos` de la aplicación.
 
 ```mermaid
 erDiagram
