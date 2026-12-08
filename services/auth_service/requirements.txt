@@ -1,4 +1,4 @@
-# Dependencias de auth_service (y de svc_common). Las versiones se fijan en ../constraints.txt.
+# Dependencias de auth_service (y de comun). Las versiones se fijan en ../constraints.txt.
 fastapi
 uvicorn
 pydantic

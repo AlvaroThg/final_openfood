@@ -1,15 +1,14 @@
-"""auth_service: registro, login, sesiones (refresh tokens), JWT RS256 y JWKS.
+"""auth_service: cuentas, inicio de sesión y emisión de tokens JWT (RS256).
 
-Es el ÚNICO servicio con la clave privada del JWT y con acceso a las contraseñas.
+Cómo está organizado (de adentro hacia afuera; cada capa solo conoce a las de adentro):
 
-Capas (dependencias solo hacia adentro):
-    api/             FastAPI: rutas, cookies, rate limit y traducción de errores a HTTP
-    schemas/         modelos Pydantic de entrada/salida (contrato HTTP)
-    application/     casos de uso (AuthService) y puertos (Protocols)
-    domain/          entidades, reglas e errores de negocio; sin dependencias externas
-    infrastructure/  PostgreSQL, argon2 y firma RS256 (implementan los puertos)
-    main.py          raíz de composición: arma todo a partir de la configuración
-
-Los imports internos son relativos para que el paquete funcione como `app` en el contenedor y
-como `services.auth_service.app` en las pruebas.
+    dominio/        qué es un usuario y una sesión, y sus reglas (sin base de datos ni HTTP)
+    interfaces/     lo que los casos de uso necesitan del exterior, como clases abstractas
+    casos_de_uso/   registrar, iniciar sesión, renovar, cerrar sesión, token de servicio
+    repositorios/   implementación de las interfaces de datos con PostgreSQL
+    adaptadores/    implementación de las otras interfaces: argon2id y firma RS256
+    esquemas/       forma exacta de lo que entra y sale por HTTP (Pydantic)
+    rutas/          endpoints de FastAPI: traducen HTTP ↔ casos de uso
+    contenedor.py   arma las piezas concretas (el único que conoce todas las capas)
+    main.py         crea la aplicación FastAPI
 """
