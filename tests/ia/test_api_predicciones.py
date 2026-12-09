@@ -84,6 +84,17 @@ def test_datos_imposibles_se_rechazan_en_espanol(
     assert "Las grasas saturadas superan a las grasas totales" in respuesta.text
 
 
+def test_el_codigo_de_barras_solo_admite_digitos_0_a_9(
+    cliente: TestClient, personas: dict[str, UUID]
+) -> None:
+    # Con \d pasaba la validación, la base lo rechazaba y la API respondía 500.
+    respuesta = cliente.post(
+        "/predicciones", json={**PRODUCTO, "codigo": "١٢٣"}, headers=_como(personas, "ana")
+    )
+    assert respuesta.status_code == 422, respuesta.text
+    assert respuesta.json()["error"]["detalles"][0]["campo"][-1] == "codigo"
+
+
 def test_el_usuario_registra_el_resultado_real_una_vez(
     cliente: TestClient, personas: dict[str, UUID]
 ) -> None:
@@ -123,10 +134,12 @@ def test_el_admin_ve_todas_las_predicciones(cliente: TestClient, personas: dict[
 
 
 def test_un_usuario_no_entra_a_la_administracion(
-    cliente: TestClient, personas: dict[str, UUID]
+    cliente: TestClient, personas: dict[str, UUID], modelo: int
 ) -> None:
     assert cliente.get("/admin/modelos", headers=_como(personas, "ana")).status_code == 403
-    assert cliente.get("/admin/modelos", headers=_como(personas, "admin")).status_code == 200
+    respuesta = cliente.get("/admin/modelos", headers=_como(personas, "admin"))
+    assert respuesta.status_code == 200
+    assert [(m["id"], m["estado"]) for m in respuesta.json()] == [(modelo, "activo")]
 
 
 def test_activar_otro_modelo_y_volver_atras(
@@ -149,7 +162,11 @@ def test_la_activacion_interna_exige_token_de_servicio(
     ruta = f"/interno/modelos/{nuevo}/activar"
     assert cliente.post(ruta, headers=_como(personas, "admin")).status_code == 401
     servicio = {"Authorization": f"Bearer {FIRMADOR.token_de_servicio('retrain_service')}"}
-    assert cliente.post(ruta, headers=servicio).status_code == 200
+    respuesta = cliente.post(ruta, headers=servicio)
+    assert respuesta.status_code == 200
+    assert respuesta.json()["modelo_id"] == nuevo
+    assert respuesta.json()["hubo_cambio"] is True
+    assert cliente.get("/modelo/activo", headers=_como(personas, "admin")).json()["id"] == nuevo
 
 
 def test_sin_modelo_activo_no_se_predice(base: str, personas: dict[str, UUID]) -> None:

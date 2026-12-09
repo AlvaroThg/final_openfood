@@ -245,7 +245,8 @@ def reglas_incumplidas(tabla: pd.DataFrame) -> pd.DataFrame:
 ESTADO_NUEVA = "nueva"
 ESTADO_DUPLICADA = "duplicada"
 ESTADO_INVALIDA = "invalida"
-PATRON_CODIGO = rf"\d{{1,{LARGO_MAXIMO_CODIGO}}}"  # solo dígitos
+# [0-9] y no \d: \d también acepta dígitos de otros alfabetos (١٢٣) y la base solo admite 0-9.
+PATRON_CODIGO = rf"[0-9]{{1,{LARGO_MAXIMO_CODIGO}}}"
 
 
 class ArchivoInvalidoError(ValueError):
@@ -317,6 +318,9 @@ def leer_csv(origen: bytes | str | Path) -> pd.DataFrame:
     except (pd.errors.ParserError, ValueError) as error:
         raise ArchivoInvalidoError(f"No se pudo leer como CSV: {error}") from error
     tabla.columns = [str(columna).strip().lower() for columna in tabla.columns]
+    repetidas = sorted({c for c in tabla.columns if list(tabla.columns).count(c) > 1})
+    if repetidas:
+        raise ArchivoInvalidoError(f"Columnas repetidas en el encabezado: {', '.join(repetidas)}")
     faltantes = [
         c
         for c in (COLUMNA_CODIGO, COLUMNA_OBJETIVO, *COLUMNAS_OBLIGATORIAS)

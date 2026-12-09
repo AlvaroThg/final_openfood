@@ -87,6 +87,17 @@ def test_acepta_punto_y_coma_coma_decimal_y_bom() -> None:
     assert resultado.filas_nuevas.iloc[0]["sal_g"] == 1.2
 
 
+def test_el_codigo_solo_acepta_digitos_0_a_9() -> None:
+    # \d aceptaría "١٢٣" (dígitos arábigos) y la base lo rechazaría con un error 500.
+    resultado = _validar(
+        "١٢٣,Dígitos arábigos,A,300,1,0.5,2,3,0.1",
+        "123,Normal,A,300,1,0.5,2,3,0.1",
+        existentes=set(),
+    )
+    assert (resultado.cantidad_nuevas, resultado.cantidad_invalidas) == (1, 1)
+    assert resultado.filas_nuevas.iloc[0]["codigo"] == "123"
+
+
 def test_avisa_las_columnas_que_no_usa() -> None:
     contenido = (ENCABEZADO + ",color\n111,X,A,300,1,0.5,2,3,0.1,rojo").encode()
     resultado = ml.validar_filas(ml.leer_csv(contenido), set())
@@ -99,6 +110,10 @@ def test_avisa_las_columnas_que_no_usa() -> None:
         (b"", "vacío"),
         (b"codigo,nutriscore\n1,A", "Faltan columnas obligatorias"),
         ("codigo;ñ".encode("latin-1"), "UTF-8"),
+        (
+            (ENCABEZADO + ",CODIGO\n111,X,A,300,1,0.5,2,3,0.1,222").encode(),
+            "Columnas repetidas en el encabezado: codigo",
+        ),
     ],
 )
 def test_un_archivo_que_no_se_puede_procesar(contenido: bytes, mensaje: str) -> None:
