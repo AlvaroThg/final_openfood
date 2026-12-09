@@ -30,7 +30,7 @@ import pytest
 pytestmark = [pytest.mark.e2e, pytest.mark.slow]
 
 RAIZ = Path(__file__).resolve().parents[2]
-CSV_INICIAL = RAIZ / "datos" / "01_carga_inicial.csv"
+CSV_INICIAL = RAIZ / "datos" / "01_parte_60.csv"
 FILAS_INICIALES = 30_000  # con 30.000 filas reales LightGBM aprueba qp-2 (F1 macro ≈ 0,95)
 ESPERA_ENTRENAMIENTO_S = 600
 
