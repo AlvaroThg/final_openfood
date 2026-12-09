@@ -1,6 +1,6 @@
 {
-  "csv": "datos\\01_carga_inicial.csv",
-  "filas": 247684,
+  "csv": "datos/01_parte_60.csv",
+  "filas": 151610,
   "modelos": {
     "lightgbm": {
       "hiperparametros": {
@@ -9,49 +9,49 @@
         "hojas_por_arbol": 63
       },
       "filas_por_conjunto": {
-        "entrenamiento": 173656,
-        "validacion": 37229,
-        "prueba": 36799
+        "entrenamiento": 106195,
+        "validacion": 22813,
+        "prueba": 22602
       },
-      "segundos_entrenamiento": 18.46,
-      "tamano_bytes": 5935050,
-      "sha256": "8479552f793c60b13ede92abfa066cda84bfff1beeb79ade78cbbc44aedcb3d4",
+      "segundos_entrenamiento": 13.12,
+      "tamano_bytes": 5918708,
+      "sha256": "88c3a58d0fafd810b3b466a4ca9dbba223f40be98cdd9fc56e28fe42f5af66e6",
       "validacion": {
-        "filas": 37229,
-        "exactitud": 0.9792097558355046,
-        "precision_macro": 0.9781369187175744,
-        "recall_macro": 0.9787315158772824,
-        "f1_macro": 0.9784195242572344,
+        "filas": 22813,
+        "exactitud": 0.975540262131241,
+        "precision_macro": 0.9745392429766444,
+        "recall_macro": 0.9749455592962875,
+        "f1_macro": 0.9747219902280273,
         "por_clase": {
           "A": {
-            "precision": 0.9891104037527224,
-            "recall": 0.9795918367346939,
-            "f1": 0.98432810936979,
-            "soporte": 6027
+            "precision": 0.9884647074979401,
+            "recall": 0.9766621438263229,
+            "f1": 0.9825279825279826,
+            "soporte": 3685
           },
           "B": {
-            "precision": 0.9585141468495053,
-            "recall": 0.9697927643133123,
-            "f1": 0.9641204714098647,
-            "soporte": 5694
+            "precision": 0.9502003434459073,
+            "recall": 0.9659586848996218,
+            "f1": 0.9580147164911268,
+            "soporte": 3437
           },
           "C": {
-            "precision": 0.9682354466485155,
-            "recall": 0.9725224638624821,
-            "f1": 0.9703742203742204,
-            "soporte": 7679
+            "precision": 0.9657866948257656,
+            "recall": 0.9643610291016449,
+            "f1": 0.9650733354437058,
+            "soporte": 4742
           },
           "D": {
-            "precision": 0.9870478748920656,
-            "recall": 0.980743565300286,
-            "f1": 0.9838856213838283,
-            "soporte": 10490
+            "precision": 0.9809450038729667,
+            "recall": 0.9791247873820937,
+            "f1": 0.9800340504565856,
+            "soporte": 6467
           },
           "E": {
-            "precision": 0.9877767214450631,
-            "recall": 0.991006949175637,
-            "f1": 0.9893891987484696,
-            "soporte": 7339
+            "precision": 0.9872994652406417,
+            "recall": 0.9886211512717537,
+            "f1": 0.9879598662207358,
+            "soporte": 4482
           }
         },
         "matriz_confusion": {
@@ -64,121 +64,121 @@
           ],
           "valores": [
             [
-              5904,
-              113,
-              9,
+              3599,
+              80,
+              5,
               0,
               1
             ],
             [
-              58,
-              5522,
-              104,
-              2,
-              8
-            ],
-            [
-              3,
-              116,
-              7468,
-              83,
-              9
+              37,
+              3320,
+              71,
+              4,
+              5
             ],
             [
               1,
-              6,
-              123,
-              10288,
-              72
+              89,
+              4573,
+              75,
+              4
+            ],
+            [
+              1,
+              3,
+              84,
+              6332,
+              47
             ],
             [
               3,
-              4,
-              9,
-              50,
-              7273
+              2,
+              2,
+              44,
+              4431
             ]
           ]
         },
         "por_grupo": {
           "bebidas": {
-            "soporte": 1383,
-            "f1_macro": 0.9052932128441629
+            "soporte": 855,
+            "f1_macro": 0.9043861743093657
           },
           "cereales y papas": {
-            "soporte": 1248,
-            "f1_macro": 0.9683392807994355
+            "soporte": 762,
+            "f1_macro": 0.969528364381149
           },
           "desconocido": {
-            "soporte": 27607,
-            "f1_macro": 0.9841687399317944
+            "soporte": 16890,
+            "f1_macro": 0.9808752884445957
           },
           "frutas y verduras": {
-            "soporte": 765,
-            "f1_macro": 0.6993329580216205
+            "soporte": 440,
+            "f1_macro": 0.6831384521466164
           },
           "grasas y salsas": {
-            "soporte": 783,
-            "f1_macro": 0.9387777315459445
+            "soporte": 476,
+            "f1_macro": 0.9197070951541979
           },
           "lacteos": {
-            "soporte": 1298,
-            "f1_macro": 0.9857095121398954
+            "soporte": 815,
+            "f1_macro": 0.9767254199890752
           },
           "pescados carnes y huevos": {
-            "soporte": 925,
-            "f1_macro": 0.9852832320428468
+            "soporte": 560,
+            "f1_macro": 0.98058979747984
           },
           "platos preparados": {
-            "soporte": 1007,
-            "f1_macro": 0.9684023066597807
+            "soporte": 638,
+            "f1_macro": 0.9605238858421675
           },
           "snacks dulces": {
-            "soporte": 1819,
-            "f1_macro": 0.9266510333698899
+            "soporte": 1135,
+            "f1_macro": 0.9393007399245843
           },
           "snacks salados": {
-            "soporte": 394,
-            "f1_macro": 0.941110228550057
+            "soporte": 242,
+            "f1_macro": 0.9038256444296936
           }
         }
       },
       "prueba": {
-        "filas": 36799,
-        "exactitud": 0.9785048506752901,
-        "precision_macro": 0.977827288959689,
-        "recall_macro": 0.9785724480472204,
-        "f1_macro": 0.9781918825722469,
+        "filas": 22602,
+        "exactitud": 0.9740288470046898,
+        "precision_macro": 0.9734770611287559,
+        "recall_macro": 0.9744282928713923,
+        "f1_macro": 0.9739459018800123,
         "por_clase": {
           "A": {
-            "precision": 0.989267461669506,
-            "recall": 0.9844041362942871,
-            "f1": 0.986829807120401,
-            "soporte": 5899
+            "precision": 0.986911723753829,
+            "recall": 0.985539488320356,
+            "f1": 0.9862251287046055,
+            "soporte": 3596
           },
           "B": {
-            "precision": 0.961725943311067,
-            "recall": 0.9708401676690359,
-            "f1": 0.9662615635769998,
-            "soporte": 5487
+            "precision": 0.9562299387219142,
+            "recall": 0.9641070903206825,
+            "f1": 0.9601523586287724,
+            "soporte": 3399
           },
           "C": {
-            "precision": 0.9685567010309278,
-            "recall": 0.9698064516129032,
-            "f1": 0.9691811734364926,
-            "soporte": 7750
+            "precision": 0.9618178045237601,
+            "recall": 0.9614187927815806,
+            "f1": 0.9616182572614108,
+            "soporte": 4821
           },
           "D": {
-            "precision": 0.9836470811941433,
-            "recall": 0.9779752339540599,
-            "f1": 0.980802957766507,
-            "soporte": 10579
+            "precision": 0.9795258620689655,
+            "recall": 0.9730845695060407,
+            "f1": 0.976294591484465,
+            "soporte": 6539
           },
           "E": {
-            "precision": 0.9859392575928009,
-            "recall": 0.9898362507058159,
-            "f1": 0.987883910960834,
-            "soporte": 7084
+            "precision": 0.9828999765753104,
+            "recall": 0.9879915234283023,
+            "f1": 0.9854391733208079,
+            "soporte": 4247
           }
         },
         "matriz_confusion": {
@@ -191,82 +191,82 @@
           ],
           "valores": [
             [
-              5807,
-              83,
-              6,
-              0,
-              3
-            ],
-            [
-              51,
-              5327,
-              98,
-              5,
-              6
-            ],
-            [
-              6,
-              113,
-              7516,
-              104,
-              11
-            ],
-            [
-              4,
-              12,
-              137,
-              10346,
-              80
-            ],
-            [
-              2,
-              4,
+              3544,
+              47,
               3,
-              63,
-              7012
+              0,
+              2
+            ],
+            [
+              37,
+              3277,
+              79,
+              4,
+              2
+            ],
+            [
+              6,
+              92,
+              4635,
+              83,
+              5
+            ],
+            [
+              4,
+              9,
+              99,
+              6363,
+              64
+            ],
+            [
+              0,
+              2,
+              3,
+              46,
+              4196
             ]
           ]
         },
         "por_grupo": {
           "bebidas": {
-            "soporte": 1417,
-            "f1_macro": 0.882689601995283
+            "soporte": 856,
+            "f1_macro": 0.8546049808372349
           },
           "cereales y papas": {
-            "soporte": 1222,
-            "f1_macro": 0.981673266136184
+            "soporte": 782,
+            "f1_macro": 0.9856350687552734
           },
           "desconocido": {
-            "soporte": 27219,
-            "f1_macro": 0.9841877951095004
+            "soporte": 16675,
+            "f1_macro": 0.9796324878391485
           },
           "frutas y verduras": {
-            "soporte": 732,
-            "f1_macro": 0.6196310951403645
+            "soporte": 460,
+            "f1_macro": 0.5757190797662701
           },
           "grasas y salsas": {
-            "soporte": 784,
-            "f1_macro": 0.8786003918595797
+            "soporte": 475,
+            "f1_macro": 0.8919114830287607
           },
           "lacteos": {
-            "soporte": 1256,
-            "f1_macro": 0.9771260592604183
+            "soporte": 774,
+            "f1_macro": 0.9703530210227299
           },
           "pescados carnes y huevos": {
-            "soporte": 979,
-            "f1_macro": 0.9895891206541627
+            "soporte": 604,
+            "f1_macro": 0.9833035316524505
           },
           "platos preparados": {
-            "soporte": 998,
-            "f1_macro": 0.9657359822510653
+            "soporte": 624,
+            "f1_macro": 0.9592709122203313
           },
           "snacks dulces": {
-            "soporte": 1754,
-            "f1_macro": 0.933147623080891
+            "soporte": 1071,
+            "f1_macro": 0.9218183250164586
           },
           "snacks salados": {
-            "soporte": 438,
-            "f1_macro": 0.9392057499526771
+            "soporte": 281,
+            "f1_macro": 0.9326017455070899
           }
         }
       },
@@ -277,7 +277,7 @@
           {
             "nombre": "f1_macro_minimo",
             "descripcion": "F1 macro de validación",
-            "valor": 0.9784195242572344,
+            "valor": 0.9747219902280273,
             "umbral": 0.9,
             "cumple": true,
             "bloqueante": true
@@ -285,7 +285,7 @@
           {
             "nombre": "precision_A",
             "descripcion": "Precisión de la clase A",
-            "valor": 0.9891104037527224,
+            "valor": 0.9884647074979401,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -293,7 +293,7 @@
           {
             "nombre": "recall_A",
             "descripcion": "Recall de la clase A",
-            "valor": 0.9795918367346939,
+            "valor": 0.9766621438263229,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -301,7 +301,7 @@
           {
             "nombre": "precision_B",
             "descripcion": "Precisión de la clase B",
-            "valor": 0.9585141468495053,
+            "valor": 0.9502003434459073,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -309,7 +309,7 @@
           {
             "nombre": "recall_B",
             "descripcion": "Recall de la clase B",
-            "valor": 0.9697927643133123,
+            "valor": 0.9659586848996218,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -317,7 +317,7 @@
           {
             "nombre": "precision_C",
             "descripcion": "Precisión de la clase C",
-            "valor": 0.9682354466485155,
+            "valor": 0.9657866948257656,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -325,7 +325,7 @@
           {
             "nombre": "recall_C",
             "descripcion": "Recall de la clase C",
-            "valor": 0.9725224638624821,
+            "valor": 0.9643610291016449,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -333,7 +333,7 @@
           {
             "nombre": "precision_D",
             "descripcion": "Precisión de la clase D",
-            "valor": 0.9870478748920656,
+            "valor": 0.9809450038729667,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -341,7 +341,7 @@
           {
             "nombre": "recall_D",
             "descripcion": "Recall de la clase D",
-            "valor": 0.980743565300286,
+            "valor": 0.9791247873820937,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -349,7 +349,7 @@
           {
             "nombre": "precision_E",
             "descripcion": "Precisión de la clase E",
-            "valor": 0.9877767214450631,
+            "valor": 0.9872994652406417,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -357,7 +357,7 @@
           {
             "nombre": "recall_E",
             "descripcion": "Recall de la clase E",
-            "valor": 0.991006949175637,
+            "valor": 0.9886211512717537,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -365,7 +365,7 @@
           {
             "nombre": "tamano",
             "descripcion": "Tamaño del modelo (bytes)",
-            "valor": 5935050,
+            "valor": 5918708,
             "umbral": 20971520,
             "cumple": true,
             "bloqueante": true
@@ -381,7 +381,7 @@
           {
             "nombre": "grupo_bebidas",
             "descripcion": "F1 macro del grupo bebidas (advertencia)",
-            "valor": 0.9052932128441629,
+            "valor": 0.9043861743093657,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -389,7 +389,7 @@
           {
             "nombre": "grupo_cereales y papas",
             "descripcion": "F1 macro del grupo cereales y papas (advertencia)",
-            "valor": 0.9683392807994355,
+            "valor": 0.969528364381149,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -397,7 +397,7 @@
           {
             "nombre": "grupo_desconocido",
             "descripcion": "F1 macro del grupo desconocido (advertencia)",
-            "valor": 0.9841687399317944,
+            "valor": 0.9808752884445957,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -405,7 +405,7 @@
           {
             "nombre": "grupo_frutas y verduras",
             "descripcion": "F1 macro del grupo frutas y verduras (advertencia)",
-            "valor": 0.6993329580216205,
+            "valor": 0.6831384521466164,
             "umbral": 0.8,
             "cumple": false,
             "bloqueante": false
@@ -413,7 +413,7 @@
           {
             "nombre": "grupo_grasas y salsas",
             "descripcion": "F1 macro del grupo grasas y salsas (advertencia)",
-            "valor": 0.9387777315459445,
+            "valor": 0.9197070951541979,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -421,7 +421,7 @@
           {
             "nombre": "grupo_lacteos",
             "descripcion": "F1 macro del grupo lacteos (advertencia)",
-            "valor": 0.9857095121398954,
+            "valor": 0.9767254199890752,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -429,7 +429,7 @@
           {
             "nombre": "grupo_pescados carnes y huevos",
             "descripcion": "F1 macro del grupo pescados carnes y huevos (advertencia)",
-            "valor": 0.9852832320428468,
+            "valor": 0.98058979747984,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -437,7 +437,7 @@
           {
             "nombre": "grupo_platos preparados",
             "descripcion": "F1 macro del grupo platos preparados (advertencia)",
-            "valor": 0.9684023066597807,
+            "valor": 0.9605238858421675,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -445,7 +445,7 @@
           {
             "nombre": "grupo_snacks dulces",
             "descripcion": "F1 macro del grupo snacks dulces (advertencia)",
-            "valor": 0.9266510333698899,
+            "valor": 0.9393007399245843,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -453,7 +453,7 @@
           {
             "nombre": "grupo_snacks salados",
             "descripcion": "F1 macro del grupo snacks salados (advertencia)",
-            "valor": 0.941110228550057,
+            "valor": 0.9038256444296936,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -467,49 +467,49 @@
         "profundidad_maxima": 18
       },
       "filas_por_conjunto": {
-        "entrenamiento": 173656,
-        "validacion": 37229,
-        "prueba": 36799
+        "entrenamiento": 106195,
+        "validacion": 22813,
+        "prueba": 22602
       },
-      "segundos_entrenamiento": 12.23,
-      "tamano_bytes": 46521863,
-      "sha256": "479ddbf002d77038f9f204788a032b22feb0d5107356ab763fe69c3c8625a4ed",
+      "segundos_entrenamiento": 7.95,
+      "tamano_bytes": 35301195,
+      "sha256": "c77ee2e6e673e9aaf74a0dd7667c3d6b973ad5c34473b2a40adc810ee1cc9707",
       "validacion": {
-        "filas": 37229,
-        "exactitud": 0.8913750033575976,
-        "precision_macro": 0.8876386993702916,
-        "recall_macro": 0.8882035888571618,
-        "f1_macro": 0.8876634763004037,
+        "filas": 22813,
+        "exactitud": 0.886029895235173,
+        "precision_macro": 0.8827077974271826,
+        "recall_macro": 0.8837667935582518,
+        "f1_macro": 0.8829626356631544,
         "por_clase": {
           "A": {
-            "precision": 0.9335189697180647,
-            "recall": 0.8899950223992036,
-            "f1": 0.9112375775078569,
-            "soporte": 6027
+            "precision": 0.9343376918703808,
+            "recall": 0.8919945725915875,
+            "f1": 0.9126752741913092,
+            "soporte": 3685
           },
           "B": {
-            "precision": 0.7949228471876556,
-            "recall": 0.8414120126448894,
-            "f1": 0.8175070386485794,
-            "soporte": 5694
+            "precision": 0.7922149122807017,
+            "recall": 0.8408495781204539,
+            "f1": 0.8158080451658434,
+            "soporte": 3437
           },
           "C": {
-            "precision": 0.8495598135680994,
-            "recall": 0.8545383513478317,
-            "f1": 0.8520418100370057,
-            "soporte": 7679
+            "precision": 0.8410471204188482,
+            "recall": 0.8469000421762969,
+            "f1": 0.8439634338552064,
+            "soporte": 4742
           },
           "D": {
-            "precision": 0.9216142801707412,
-            "recall": 0.9056244041944709,
-            "f1": 0.9135493797480527,
-            "soporte": 10490
+            "precision": 0.914836467056407,
+            "recall": 0.8953146745013144,
+            "f1": 0.9049703032197561,
+            "soporte": 6467
           },
           "E": {
-            "precision": 0.9385775862068966,
-            "recall": 0.949448153699414,
-            "f1": 0.943981575560523,
-            "soporte": 7339
+            "precision": 0.9311027955095752,
+            "recall": 0.9437751004016064,
+            "f1": 0.9373961218836565,
+            "soporte": 4482
           }
         },
         "matriz_confusion": {
@@ -522,121 +522,121 @@
           ],
           "valores": [
             [
-              5364,
-              566,
-              91,
-              2,
+              3287,
+              334,
+              60,
+              0,
               4
             ],
             [
-              357,
-              4791,
-              524,
-              11,
-              11
+              210,
+              2890,
+              327,
+              4,
+              6
             ],
             [
-              22,
-              644,
-              6562,
-              438,
-              13
+              17,
+              407,
+              4016,
+              294,
+              8
             ],
             [
               1,
-              21,
-              540,
-              9500,
-              428
+              12,
+              369,
+              5790,
+              295
             ],
             [
-              2,
+              3,
               5,
-              7,
-              357,
-              6968
+              3,
+              241,
+              4230
             ]
           ]
         },
         "por_grupo": {
           "bebidas": {
-            "soporte": 1383,
-            "f1_macro": 0.8240849379197698
+            "soporte": 855,
+            "f1_macro": 0.7988021863281667
           },
           "cereales y papas": {
-            "soporte": 1248,
-            "f1_macro": 0.8348565621702342
+            "soporte": 762,
+            "f1_macro": 0.8549721309805086
           },
           "desconocido": {
-            "soporte": 27607,
-            "f1_macro": 0.8917206183708547
+            "soporte": 16890,
+            "f1_macro": 0.8870899572271774
           },
           "frutas y verduras": {
-            "soporte": 765,
-            "f1_macro": 0.4919012499051673
+            "soporte": 440,
+            "f1_macro": 0.44563920354871805
           },
           "grasas y salsas": {
-            "soporte": 783,
-            "f1_macro": 0.8634978830803431
+            "soporte": 476,
+            "f1_macro": 0.792354948256455
           },
           "lacteos": {
-            "soporte": 1298,
-            "f1_macro": 0.8735972803107511
+            "soporte": 815,
+            "f1_macro": 0.8563376280250443
           },
           "pescados carnes y huevos": {
-            "soporte": 925,
-            "f1_macro": 0.9025356263222097
+            "soporte": 560,
+            "f1_macro": 0.9024794841827424
           },
           "platos preparados": {
-            "soporte": 1007,
-            "f1_macro": 0.8073871899340685
+            "soporte": 638,
+            "f1_macro": 0.7910820749522863
           },
           "snacks dulces": {
-            "soporte": 1819,
-            "f1_macro": 0.8363376154663122
+            "soporte": 1135,
+            "f1_macro": 0.8680779274505385
           },
           "snacks salados": {
-            "soporte": 394,
-            "f1_macro": 0.8037558195692069
+            "soporte": 242,
+            "f1_macro": 0.7712441012441011
           }
         }
       },
       "prueba": {
-        "filas": 36799,
-        "exactitud": 0.8940188592081306,
-        "precision_macro": 0.8898967159524602,
-        "recall_macro": 0.8914126004534504,
-        "f1_macro": 0.8904241455543573,
+        "filas": 22602,
+        "exactitud": 0.8859835412795328,
+        "precision_macro": 0.8822749497866067,
+        "recall_macro": 0.8832151041064981,
+        "f1_macro": 0.8826262987263684,
         "por_clase": {
           "A": {
-            "precision": 0.9348247313722037,
-            "recall": 0.8996440074588914,
-            "f1": 0.9168970283344852,
-            "soporte": 5899
+            "precision": 0.9240034413535991,
+            "recall": 0.8959955506117909,
+            "f1": 0.9097839898348158,
+            "soporte": 3596
           },
           "B": {
-            "precision": 0.7990686443601241,
-            "recall": 0.8443593949334791,
-            "f1": 0.8210899424014179,
-            "soporte": 5487
+            "precision": 0.798068730474297,
+            "recall": 0.8267137393350985,
+            "f1": 0.8121387283236994,
+            "soporte": 3399
           },
           "C": {
-            "precision": 0.8606952219763052,
-            "recall": 0.8530322580645161,
-            "f1": 0.8568466074784524,
-            "soporte": 7750
+            "precision": 0.8504789670970428,
+            "recall": 0.8471271520431446,
+            "f1": 0.8487997505975268,
+            "soporte": 4821
           },
           "D": {
-            "precision": 0.922722029988466,
-            "recall": 0.9074581718498913,
-            "f1": 0.9150264499833198,
-            "soporte": 10579
+            "precision": 0.913171335706547,
+            "recall": 0.9022786358770454,
+            "f1": 0.9076923076923077,
+            "soporte": 6539
           },
           "E": {
-            "precision": 0.9321729520652023,
-            "recall": 0.9525691699604744,
-            "f1": 0.9422606995741115,
-            "soporte": 7084
+            "precision": 0.925652274301547,
+            "recall": 0.9439604426654109,
+            "f1": 0.9347167171834927,
+            "soporte": 4247
           }
         },
         "matriz_confusion": {
@@ -649,82 +649,82 @@
           ],
           "valores": [
             [
-              5307,
-              504,
-              83,
-              1,
-              4
+              3222,
+              313,
+              59,
+              0,
+              2
             ],
             [
-              337,
-              4633,
-              496,
-              12,
-              9
+              237,
+              2810,
+              341,
+              5,
+              6
             ],
             [
-              26,
-              630,
-              6611,
-              468,
-              15
+              19,
+              379,
+              4084,
+              328,
+              11
             ],
             [
-              6,
-              22,
-              488,
-              9600,
-              463
+              7,
+              14,
+              315,
+              5900,
+              303
             ],
             [
-              1,
-              9,
+              2,
+              5,
               3,
-              323,
-              6748
+              228,
+              4009
             ]
           ]
         },
         "por_grupo": {
           "bebidas": {
-            "soporte": 1417,
-            "f1_macro": 0.8011548274927298
+            "soporte": 856,
+            "f1_macro": 0.7443963153278326
           },
           "cereales y papas": {
-            "soporte": 1222,
-            "f1_macro": 0.8376690663245114
+            "soporte": 782,
+            "f1_macro": 0.8815886408599279
           },
           "desconocido": {
-            "soporte": 27219,
-            "f1_macro": 0.895374396502136
+            "soporte": 16675,
+            "f1_macro": 0.8872471320112971
           },
           "frutas y verduras": {
-            "soporte": 732,
-            "f1_macro": 0.53911089425036
+            "soporte": 460,
+            "f1_macro": 0.5710989636811481
           },
           "grasas y salsas": {
-            "soporte": 784,
-            "f1_macro": 0.7886457393253034
+            "soporte": 475,
+            "f1_macro": 0.8098450136949509
           },
           "lacteos": {
-            "soporte": 1256,
-            "f1_macro": 0.8669515193216103
+            "soporte": 774,
+            "f1_macro": 0.857055035839478
           },
           "pescados carnes y huevos": {
-            "soporte": 979,
-            "f1_macro": 0.9186182868204483
+            "soporte": 604,
+            "f1_macro": 0.9207323751733754
           },
           "platos preparados": {
-            "soporte": 998,
-            "f1_macro": 0.8169470655299126
+            "soporte": 624,
+            "f1_macro": 0.7914137275945127
           },
           "snacks dulces": {
-            "soporte": 1754,
-            "f1_macro": 0.8508739596628491
+            "soporte": 1071,
+            "f1_macro": 0.8125798445249656
           },
           "snacks salados": {
-            "soporte": 438,
-            "f1_macro": 0.7319327731092437
+            "soporte": 281,
+            "f1_macro": 0.6717241188983972
           }
         }
       },
@@ -735,7 +735,7 @@
           {
             "nombre": "f1_macro_minimo",
             "descripcion": "F1 macro de validación",
-            "valor": 0.8876634763004037,
+            "valor": 0.8829626356631544,
             "umbral": 0.9,
             "cumple": false,
             "bloqueante": true
@@ -743,7 +743,7 @@
           {
             "nombre": "precision_A",
             "descripcion": "Precisión de la clase A",
-            "valor": 0.9335189697180647,
+            "valor": 0.9343376918703808,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -751,7 +751,7 @@
           {
             "nombre": "recall_A",
             "descripcion": "Recall de la clase A",
-            "valor": 0.8899950223992036,
+            "valor": 0.8919945725915875,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -759,7 +759,7 @@
           {
             "nombre": "precision_B",
             "descripcion": "Precisión de la clase B",
-            "valor": 0.7949228471876556,
+            "valor": 0.7922149122807017,
             "umbral": 0.85,
             "cumple": false,
             "bloqueante": true
@@ -767,7 +767,7 @@
           {
             "nombre": "recall_B",
             "descripcion": "Recall de la clase B",
-            "valor": 0.8414120126448894,
+            "valor": 0.8408495781204539,
             "umbral": 0.85,
             "cumple": false,
             "bloqueante": true
@@ -775,7 +775,7 @@
           {
             "nombre": "precision_C",
             "descripcion": "Precisión de la clase C",
-            "valor": 0.8495598135680994,
+            "valor": 0.8410471204188482,
             "umbral": 0.85,
             "cumple": false,
             "bloqueante": true
@@ -783,15 +783,15 @@
           {
             "nombre": "recall_C",
             "descripcion": "Recall de la clase C",
-            "valor": 0.8545383513478317,
+            "valor": 0.8469000421762969,
             "umbral": 0.85,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": true
           },
           {
             "nombre": "precision_D",
             "descripcion": "Precisión de la clase D",
-            "valor": 0.9216142801707412,
+            "valor": 0.914836467056407,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -799,7 +799,7 @@
           {
             "nombre": "recall_D",
             "descripcion": "Recall de la clase D",
-            "valor": 0.9056244041944709,
+            "valor": 0.8953146745013144,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -807,7 +807,7 @@
           {
             "nombre": "precision_E",
             "descripcion": "Precisión de la clase E",
-            "valor": 0.9385775862068966,
+            "valor": 0.9311027955095752,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -815,7 +815,7 @@
           {
             "nombre": "recall_E",
             "descripcion": "Recall de la clase E",
-            "valor": 0.949448153699414,
+            "valor": 0.9437751004016064,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -823,7 +823,7 @@
           {
             "nombre": "tamano",
             "descripcion": "Tamaño del modelo (bytes)",
-            "valor": 46521863,
+            "valor": 35301195,
             "umbral": 20971520,
             "cumple": false,
             "bloqueante": true
@@ -839,15 +839,15 @@
           {
             "nombre": "grupo_bebidas",
             "descripcion": "F1 macro del grupo bebidas (advertencia)",
-            "valor": 0.8240849379197698,
+            "valor": 0.7988021863281667,
             "umbral": 0.8,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": false
           },
           {
             "nombre": "grupo_cereales y papas",
             "descripcion": "F1 macro del grupo cereales y papas (advertencia)",
-            "valor": 0.8348565621702342,
+            "valor": 0.8549721309805086,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -855,7 +855,7 @@
           {
             "nombre": "grupo_desconocido",
             "descripcion": "F1 macro del grupo desconocido (advertencia)",
-            "valor": 0.8917206183708547,
+            "valor": 0.8870899572271774,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -863,7 +863,7 @@
           {
             "nombre": "grupo_frutas y verduras",
             "descripcion": "F1 macro del grupo frutas y verduras (advertencia)",
-            "valor": 0.4919012499051673,
+            "valor": 0.44563920354871805,
             "umbral": 0.8,
             "cumple": false,
             "bloqueante": false
@@ -871,15 +871,15 @@
           {
             "nombre": "grupo_grasas y salsas",
             "descripcion": "F1 macro del grupo grasas y salsas (advertencia)",
-            "valor": 0.8634978830803431,
+            "valor": 0.792354948256455,
             "umbral": 0.8,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": false
           },
           {
             "nombre": "grupo_lacteos",
             "descripcion": "F1 macro del grupo lacteos (advertencia)",
-            "valor": 0.8735972803107511,
+            "valor": 0.8563376280250443,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -887,7 +887,7 @@
           {
             "nombre": "grupo_pescados carnes y huevos",
             "descripcion": "F1 macro del grupo pescados carnes y huevos (advertencia)",
-            "valor": 0.9025356263222097,
+            "valor": 0.9024794841827424,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -895,15 +895,15 @@
           {
             "nombre": "grupo_platos preparados",
             "descripcion": "F1 macro del grupo platos preparados (advertencia)",
-            "valor": 0.8073871899340685,
+            "valor": 0.7910820749522863,
             "umbral": 0.8,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": false
           },
           {
             "nombre": "grupo_snacks dulces",
             "descripcion": "F1 macro del grupo snacks dulces (advertencia)",
-            "valor": 0.8363376154663122,
+            "valor": 0.8680779274505385,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -911,9 +911,9 @@
           {
             "nombre": "grupo_snacks salados",
             "descripcion": "F1 macro del grupo snacks salados (advertencia)",
-            "valor": 0.8037558195692069,
+            "valor": 0.7712441012441011,
             "umbral": 0.8,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": false
           }
         ]
@@ -925,49 +925,49 @@
         "minimo_por_hoja": 20
       },
       "filas_por_conjunto": {
-        "entrenamiento": 173656,
-        "validacion": 37229,
-        "prueba": 36799
+        "entrenamiento": 106195,
+        "validacion": 22813,
+        "prueba": 22602
       },
-      "segundos_entrenamiento": 3.04,
-      "tamano_bytes": 214977,
-      "sha256": "32fefe620b1ddfc6c208f98dbc727f619989824612e7d41c6d94172834807cfa",
+      "segundos_entrenamiento": 2.0,
+      "tamano_bytes": 154823,
+      "sha256": "469a304cf95fccf86db024cd9ec893d0dd05fd2bdbf720c9728e3d72dffb4abb",
       "validacion": {
-        "filas": 37229,
-        "exactitud": 0.9208950012087351,
-        "precision_macro": 0.9181029289784701,
-        "recall_macro": 0.9215991579954851,
-        "f1_macro": 0.9196924231473613,
+        "filas": 22813,
+        "exactitud": 0.9063253408144479,
+        "precision_macro": 0.9029596934006303,
+        "recall_macro": 0.9069409116829672,
+        "f1_macro": 0.904728822958219,
         "por_clase": {
           "A": {
-            "precision": 0.9499162479061977,
-            "recall": 0.9409324705491953,
-            "f1": 0.945403017421022,
-            "soporte": 6027
+            "precision": 0.9408057001918334,
+            "recall": 0.9316146540027137,
+            "f1": 0.9361876193073357,
+            "soporte": 3685
           },
           "B": {
-            "precision": 0.862552831783601,
-            "recall": 0.8960309097295399,
-            "f1": 0.8789732104401757,
-            "soporte": 5694
+            "precision": 0.8283520701946806,
+            "recall": 0.8789642129764329,
+            "f1": 0.8529079616036138,
+            "soporte": 3437
           },
           "C": {
-            "precision": 0.8857032158078264,
-            "recall": 0.8930850371142076,
-            "f1": 0.8893788094929321,
-            "soporte": 7679
+            "precision": 0.8678173016207115,
+            "recall": 0.8694643610291016,
+            "f1": 0.8686400505635732,
+            "soporte": 4742
           },
           "D": {
-            "precision": 0.9459566465406315,
-            "recall": 0.9110581506196378,
-            "f1": 0.9281794784635555,
-            "soporte": 10490
+            "precision": 0.9334402566158782,
+            "recall": 0.8999536106386269,
+            "f1": 0.9163911195087387,
+            "soporte": 6467
           },
           "E": {
-            "precision": 0.9463857028540944,
-            "recall": 0.9668892219648454,
-            "f1": 0.9565275999191211,
-            "soporte": 7339
+            "precision": 0.9443831383800485,
+            "recall": 0.9547077197679608,
+            "f1": 0.9495173638078331,
+            "soporte": 4482
           }
         },
         "matriz_confusion": {
@@ -980,220 +980,220 @@
           ],
           "valores": [
             [
-              5671,
-              314,
-              36,
-              2,
-              4
-            ],
-            [
-              271,
-              5102,
-              291,
-              19,
-              11
-            ],
-            [
-              25,
-              472,
-              6858,
-              313,
-              11
-            ],
-            [
-              0,
-              18,
-              539,
-              9557,
-              376
-            ],
-            [
-              3,
-              9,
-              19,
-              212,
-              7096
-            ]
-          ]
-        },
-        "por_grupo": {
-          "bebidas": {
-            "soporte": 1383,
-            "f1_macro": 0.8364533732136742
-          },
-          "cereales y papas": {
-            "soporte": 1248,
-            "f1_macro": 0.8738283586851813
-          },
-          "desconocido": {
-            "soporte": 27607,
-            "f1_macro": 0.9265784408694226
-          },
-          "frutas y verduras": {
-            "soporte": 765,
-            "f1_macro": 0.4894982324508338
-          },
-          "grasas y salsas": {
-            "soporte": 783,
-            "f1_macro": 0.8328390915582287
-          },
-          "lacteos": {
-            "soporte": 1298,
-            "f1_macro": 0.9493514209245786
-          },
-          "pescados carnes y huevos": {
-            "soporte": 925,
-            "f1_macro": 0.9494761686323981
-          },
-          "platos preparados": {
-            "soporte": 1007,
-            "f1_macro": 0.8520710866022949
-          },
-          "snacks dulces": {
-            "soporte": 1819,
-            "f1_macro": 0.8661141311488125
-          },
-          "snacks salados": {
-            "soporte": 394,
-            "f1_macro": 0.9152533740769035
-          }
-        }
-      },
-      "prueba": {
-        "filas": 36799,
-        "exactitud": 0.9222261474496589,
-        "precision_macro": 0.9188866857971965,
-        "recall_macro": 0.9233417279127565,
-        "f1_macro": 0.9209033972389568,
-        "por_clase": {
-          "A": {
-            "precision": 0.9505475701574264,
-            "recall": 0.9416850313612477,
-            "f1": 0.9460955462828919,
-            "soporte": 5899
-          },
-          "B": {
-            "precision": 0.8596093477502615,
-            "recall": 0.8983050847457628,
-            "f1": 0.878531325193833,
-            "soporte": 5487
-          },
-          "C": {
-            "precision": 0.8944924545337288,
-            "recall": 0.8948387096774194,
-            "f1": 0.8946655486034961,
-            "soporte": 7750
-          },
-          "D": {
-            "precision": 0.9493160122035232,
-            "recall": 0.9118064089233386,
-            "f1": 0.9301832208293154,
-            "soporte": 10579
-          },
-          "E": {
-            "precision": 0.9404680443410428,
-            "recall": 0.9700734048560136,
-            "f1": 0.9550413452852478,
-            "soporte": 7084
-          }
-        },
-        "matriz_confusion": {
-          "etiquetas": [
-            "A",
-            "B",
-            "C",
-            "D",
-            "E"
-          ],
-          "valores": [
-            [
-              5555,
-              317,
-              24,
+              3433,
+              232,
+              17,
               0,
               3
             ],
             [
-              261,
-              4929,
-              277,
-              10,
-              10
+              194,
+              3021,
+              205,
+              14,
+              3
             ],
             [
-              24,
-              461,
-              6935,
-              320,
-              10
+              19,
+              372,
+              4123,
+              224,
+              4
             ],
             [
               1,
-              17,
-              503,
-              9646,
-              412
+              11,
+              393,
+              5820,
+              242
             ],
             [
-              3,
-              10,
-              14,
-              185,
-              6872
+              2,
+              11,
+              13,
+              177,
+              4279
             ]
           ]
         },
         "por_grupo": {
           "bebidas": {
-            "soporte": 1417,
-            "f1_macro": 0.8166836932727628
+            "soporte": 855,
+            "f1_macro": 0.8057016922028775
           },
           "cereales y papas": {
-            "soporte": 1222,
-            "f1_macro": 0.8798125152519388
+            "soporte": 762,
+            "f1_macro": 0.8728220185008055
           },
           "desconocido": {
-            "soporte": 27219,
-            "f1_macro": 0.928217851578418
+            "soporte": 16890,
+            "f1_macro": 0.9123485765401729
           },
           "frutas y verduras": {
-            "soporte": 732,
-            "f1_macro": 0.5478013756481265
+            "soporte": 440,
+            "f1_macro": 0.4540996544119511
           },
           "grasas y salsas": {
-            "soporte": 784,
-            "f1_macro": 0.7682759132129842
+            "soporte": 476,
+            "f1_macro": 0.7436485714561478
           },
           "lacteos": {
-            "soporte": 1256,
-            "f1_macro": 0.9363914407910018
+            "soporte": 815,
+            "f1_macro": 0.9333896511225636
           },
           "pescados carnes y huevos": {
-            "soporte": 979,
-            "f1_macro": 0.951019514533559
+            "soporte": 560,
+            "f1_macro": 0.9439711287937372
           },
           "platos preparados": {
-            "soporte": 998,
-            "f1_macro": 0.8241738188296562
+            "soporte": 638,
+            "f1_macro": 0.8170305408849758
           },
           "snacks dulces": {
-            "soporte": 1754,
-            "f1_macro": 0.8690578914365862
+            "soporte": 1135,
+            "f1_macro": 0.8094591349273992
           },
           "snacks salados": {
-            "soporte": 438,
-            "f1_macro": 0.8514805216023854
+            "soporte": 242,
+            "f1_macro": 0.710787066571059
+          }
+        }
+      },
+      "prueba": {
+        "filas": 22602,
+        "exactitud": 0.9090345987080789,
+        "precision_macro": 0.9061128043662574,
+        "recall_macro": 0.9106586954305896,
+        "f1_macro": 0.908199047341648,
+        "por_clase": {
+          "A": {
+            "precision": 0.9419642857142857,
+            "recall": 0.9388209121245829,
+            "f1": 0.9403899721448468,
+            "soporte": 3596
+          },
+          "B": {
+            "precision": 0.8393057110862262,
+            "recall": 0.8820241247425713,
+            "f1": 0.8601348443551857,
+            "soporte": 3399
+          },
+          "C": {
+            "precision": 0.8778403168647071,
+            "recall": 0.8734702343912052,
+            "f1": 0.8756498232480765,
+            "soporte": 4821
+          },
+          "D": {
+            "precision": 0.9339248930438916,
+            "recall": 0.9013610643829332,
+            "f1": 0.9173540856031128,
+            "soporte": 6539
+          },
+          "E": {
+            "precision": 0.9375288151221761,
+            "recall": 0.9576171415116553,
+            "f1": 0.9474665113570181,
+            "soporte": 4247
+          }
+        },
+        "matriz_confusion": {
+          "etiquetas": [
+            "A",
+            "B",
+            "C",
+            "D",
+            "E"
+          ],
+          "valores": [
+            [
+              3376,
+              206,
+              11,
+              0,
+              3
+            ],
+            [
+              190,
+              2998,
+              194,
+              11,
+              6
+            ],
+            [
+              14,
+              346,
+              4211,
+              243,
+              7
+            ],
+            [
+              3,
+              10,
+              377,
+              5894,
+              255
+            ],
+            [
+              1,
+              12,
+              4,
+              163,
+              4067
+            ]
+          ]
+        },
+        "por_grupo": {
+          "bebidas": {
+            "soporte": 856,
+            "f1_macro": 0.74648778735537
+          },
+          "cereales y papas": {
+            "soporte": 782,
+            "f1_macro": 0.8876734641401198
+          },
+          "desconocido": {
+            "soporte": 16675,
+            "f1_macro": 0.9160307439309878
+          },
+          "frutas y verduras": {
+            "soporte": 460,
+            "f1_macro": 0.5387923899186035
+          },
+          "grasas y salsas": {
+            "soporte": 475,
+            "f1_macro": 0.7437385322317476
+          },
+          "lacteos": {
+            "soporte": 774,
+            "f1_macro": 0.9110778019665305
+          },
+          "pescados carnes y huevos": {
+            "soporte": 604,
+            "f1_macro": 0.9431583117816607
+          },
+          "platos preparados": {
+            "soporte": 624,
+            "f1_macro": 0.8060725173337147
+          },
+          "snacks dulces": {
+            "soporte": 1071,
+            "f1_macro": 0.874613246810258
+          },
+          "snacks salados": {
+            "soporte": 281,
+            "f1_macro": 0.790328838154925
           }
         }
       },
       "calidad": {
         "version_politica": "qp-2",
-        "aprobado": true,
+        "aprobado": false,
         "criterios": [
           {
             "nombre": "f1_macro_minimo",
             "descripcion": "F1 macro de validación",
-            "valor": 0.9196924231473613,
+            "valor": 0.904728822958219,
             "umbral": 0.9,
             "cumple": true,
             "bloqueante": true
@@ -1201,7 +1201,7 @@
           {
             "nombre": "precision_A",
             "descripcion": "Precisión de la clase A",
-            "valor": 0.9499162479061977,
+            "valor": 0.9408057001918334,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1209,7 +1209,7 @@
           {
             "nombre": "recall_A",
             "descripcion": "Recall de la clase A",
-            "valor": 0.9409324705491953,
+            "valor": 0.9316146540027137,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1217,15 +1217,15 @@
           {
             "nombre": "precision_B",
             "descripcion": "Precisión de la clase B",
-            "valor": 0.862552831783601,
+            "valor": 0.8283520701946806,
             "umbral": 0.85,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": true
           },
           {
             "nombre": "recall_B",
             "descripcion": "Recall de la clase B",
-            "valor": 0.8960309097295399,
+            "valor": 0.8789642129764329,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1233,7 +1233,7 @@
           {
             "nombre": "precision_C",
             "descripcion": "Precisión de la clase C",
-            "valor": 0.8857032158078264,
+            "valor": 0.8678173016207115,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1241,7 +1241,7 @@
           {
             "nombre": "recall_C",
             "descripcion": "Recall de la clase C",
-            "valor": 0.8930850371142076,
+            "valor": 0.8694643610291016,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1249,7 +1249,7 @@
           {
             "nombre": "precision_D",
             "descripcion": "Precisión de la clase D",
-            "valor": 0.9459566465406315,
+            "valor": 0.9334402566158782,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1257,7 +1257,7 @@
           {
             "nombre": "recall_D",
             "descripcion": "Recall de la clase D",
-            "valor": 0.9110581506196378,
+            "valor": 0.8999536106386269,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1265,7 +1265,7 @@
           {
             "nombre": "precision_E",
             "descripcion": "Precisión de la clase E",
-            "valor": 0.9463857028540944,
+            "valor": 0.9443831383800485,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1273,7 +1273,7 @@
           {
             "nombre": "recall_E",
             "descripcion": "Recall de la clase E",
-            "valor": 0.9668892219648454,
+            "valor": 0.9547077197679608,
             "umbral": 0.85,
             "cumple": true,
             "bloqueante": true
@@ -1281,7 +1281,7 @@
           {
             "nombre": "tamano",
             "descripcion": "Tamaño del modelo (bytes)",
-            "valor": 214977,
+            "valor": 154823,
             "umbral": 20971520,
             "cumple": true,
             "bloqueante": true
@@ -1297,7 +1297,7 @@
           {
             "nombre": "grupo_bebidas",
             "descripcion": "F1 macro del grupo bebidas (advertencia)",
-            "valor": 0.8364533732136742,
+            "valor": 0.8057016922028775,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -1305,7 +1305,7 @@
           {
             "nombre": "grupo_cereales y papas",
             "descripcion": "F1 macro del grupo cereales y papas (advertencia)",
-            "valor": 0.8738283586851813,
+            "valor": 0.8728220185008055,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -1313,7 +1313,7 @@
           {
             "nombre": "grupo_desconocido",
             "descripcion": "F1 macro del grupo desconocido (advertencia)",
-            "valor": 0.9265784408694226,
+            "valor": 0.9123485765401729,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -1321,7 +1321,7 @@
           {
             "nombre": "grupo_frutas y verduras",
             "descripcion": "F1 macro del grupo frutas y verduras (advertencia)",
-            "valor": 0.4894982324508338,
+            "valor": 0.4540996544119511,
             "umbral": 0.8,
             "cumple": false,
             "bloqueante": false
@@ -1329,15 +1329,15 @@
           {
             "nombre": "grupo_grasas y salsas",
             "descripcion": "F1 macro del grupo grasas y salsas (advertencia)",
-            "valor": 0.8328390915582287,
+            "valor": 0.7436485714561478,
             "umbral": 0.8,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": false
           },
           {
             "nombre": "grupo_lacteos",
             "descripcion": "F1 macro del grupo lacteos (advertencia)",
-            "valor": 0.9493514209245786,
+            "valor": 0.9333896511225636,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -1345,7 +1345,7 @@
           {
             "nombre": "grupo_pescados carnes y huevos",
             "descripcion": "F1 macro del grupo pescados carnes y huevos (advertencia)",
-            "valor": 0.9494761686323981,
+            "valor": 0.9439711287937372,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -1353,7 +1353,7 @@
           {
             "nombre": "grupo_platos preparados",
             "descripcion": "F1 macro del grupo platos preparados (advertencia)",
-            "valor": 0.8520710866022949,
+            "valor": 0.8170305408849758,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -1361,7 +1361,7 @@
           {
             "nombre": "grupo_snacks dulces",
             "descripcion": "F1 macro del grupo snacks dulces (advertencia)",
-            "valor": 0.8661141311488125,
+            "valor": 0.8094591349273992,
             "umbral": 0.8,
             "cumple": true,
             "bloqueante": false
@@ -1369,9 +1369,9 @@
           {
             "nombre": "grupo_snacks salados",
             "descripcion": "F1 macro del grupo snacks salados (advertencia)",
-            "valor": 0.9152533740769035,
+            "valor": 0.710787066571059,
             "umbral": 0.8,
-            "cumple": true,
+            "cumple": false,
             "bloqueante": false
           }
         ]
