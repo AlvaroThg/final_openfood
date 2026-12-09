@@ -1,7 +1,7 @@
 // Contenido de la página de inicio y de /entregables/[slug]: un apartado por cada punto de la
 // rúbrica. Todo lo que se afirma aquí sale del repositorio (script de entrenamiento, migraciones,
-// docs/resultados/metricas_modelos.json) o del sistema funcionando; las cifras de modelos son las
-// de la comparación con el CSV inicial (247.684 filas).
+// docs/resultados/) o del sistema funcionando; las cifras de modelos son las de la comparación
+// con la primera parte de la demo (01_parte_60.csv, 151.610 filas).
 
 export const REPOSITORIO = "https://github.com/AlvaroThg/final_openfood";
 export const KAGGLE = "https://www.kaggle.com/datasets/openfoodfacts/world-food-facts";
@@ -65,16 +65,16 @@ export const ENTREGABLES: Entregable[] = [
       {
         titulo: "Variable objetivo: nutriscore",
         parrafos: [
-          "Es la letra del Nutri-Score: A (mejor calidad nutricional) a E (peor). Distribución en la carga inicial:",
+          "Es la letra del Nutri-Score: A (mejor calidad nutricional) a E (peor). Distribución en el dataset limpio (252.684 productos):",
         ],
         tabla: {
           cabeceras: ["Grado", "Productos", "Porcentaje"],
           filas: [
-            ["A", "39.401", "15,9 %"],
-            ["B", "37.940", "15,3 %"],
-            ["C", "51.489", "20,8 %"],
-            ["D", "70.411", "28,4 %"],
-            ["E", "48.443", "19,6 %"],
+            ["A", "40.193", "15,9 %"],
+            ["B", "38.743", "15,3 %"],
+            ["C", "52.546", "20,8 %"],
+            ["D", "71.785", "28,4 %"],
+            ["E", "49.417", "19,6 %"],
           ],
         },
       },
@@ -88,12 +88,13 @@ export const ENTREGABLES: Entregable[] = [
         ],
       },
       {
-        titulo: "Archivos de la demo",
+        titulo: "Archivos de la demo: el dataset en 60 %, 30 % y 10 %",
         tabla: {
           cabeceras: ["Archivo", "Filas", "Resultado al subirlo"],
           filas: [
-            ["01_carga_inicial.csv", "247.684", "Todas nuevas: con ellas se entrena el primer modelo"],
-            ["02_carga_nueva.csv", "6.000", "5.000 cargadas · 600 duplicadas · 400 inválidas"],
+            ["01_parte_60.csv", "151.610", "Todas nuevas: con ellas se entrena el primer modelo"],
+            ["02_parte_30.csv", "76.606", "75.806 cargadas · 600 duplicadas · 200 inválidas"],
+            ["03_parte_10.csv", "26.068", "25.268 cargadas · 600 duplicadas · 200 inválidas"],
           ],
         },
       },
@@ -233,7 +234,7 @@ export const ENTREGABLES: Entregable[] = [
       },
       {
         titulo: "Ejecutarlo a mano",
-        codigo: "pip install ./ml\npython ml/entrenamiento_nutriscore.py --csv datos/01_carga_inicial.csv",
+        codigo: "pip install ./ml\npython ml/entrenamiento_nutriscore.py --csv datos/01_parte_60.csv",
       },
       {
         titulo: "Una sola fuente",
@@ -309,31 +310,45 @@ export const ENTREGABLES: Entregable[] = [
     slug: "modelos-comparados",
     numero: 9,
     titulo: "Modelos comparados",
-    resumen: "LightGBM, Random Forest y árbol de decisión con los mismos datos. Gana LightGBM: F1 macro 0,978.",
+    resumen: "LightGBM, Random Forest y árbol de decisión con los mismos datos. Gana LightGBM: F1 macro 0,975 con el 60 % y 0,979 con todo.",
     icono: "modelos",
     secciones: [
       {
-        titulo: "Resultados con el CSV inicial (validación)",
+        titulo: "Resultados con la primera parte, el 60 % (validación)",
         tabla: {
           cabeceras: ["Algoritmo", "Hiperparámetros", "F1 macro", "F1 prueba", "Tamaño", "Tiempo", "Calidad"],
           filas: [
-            ["LightGBM", "400 árboles · tasa 0,05 · 63 hojas", "0,978", "0,978", "5,9 MB", "18,5 s", "Aprobado"],
-            ["Árbol de decisión", "profundidad 20 · 20 por hoja", "0,920", "0,921", "0,2 MB", "3,0 s", "Aprobado"],
-            ["Random Forest", "150 árboles · profundidad 18", "0,888", "0,890", "46,5 MB", "12,2 s", "Rechazado"],
+            ["LightGBM", "400 árboles · tasa 0,05 · 63 hojas", "0,975", "0,974", "5,9 MB", "13,1 s", "Aprobado"],
+            ["Árbol de decisión", "profundidad 20 · 20 por hoja", "0,905", "0,908", "0,2 MB", "2,0 s", "Rechazado"],
+            ["Random Forest", "150 árboles · profundidad 18", "0,883", "0,883", "35,3 MB", "8,0 s", "Rechazado"],
+          ],
+        },
+      },
+      {
+        titulo: "LightGBM al sumar las partes",
+        tabla: {
+          cabeceras: ["Datos", "Productos", "F1 macro", "F1 prueba"],
+          filas: [
+            ["60 %", "151.610", "0,975", "0,974"],
+            ["60 % + 30 %", "227.416", "0,978", "0,978"],
+            ["60 % + 30 % + 10 %", "252.684", "0,979", "0,978"],
           ],
         },
       },
       {
         titulo: "Por qué LightGBM",
         lista: [
-          "Mejor F1 macro y mejor rendimiento en cada clase (la más difícil, B, queda en 0,964).",
+          "Mejor F1 macro y mejor rendimiento en cada clase (la más difícil, B, queda en 0,958).",
           "Liviano: 5,9 MB, se guarda en la base y se carga en memoria sin problema.",
-          "El árbol de decisión es la línea base: simple e interpretable, pero 6 puntos por debajo.",
-          "Random Forest no cumple la política: F1 menor a 0,90, precisión de B 0,795 y pesa más de 20 MB.",
+          "El árbol de decisión es la línea base: simple e interpretable, pero 7 puntos por debajo y con precisión de B 0,828, bajo el mínimo de 0,85.",
+          "Random Forest no cumple la política: F1 menor a 0,90, precisión de B 0,792 y pesa más de 20 MB.",
         ],
       },
     ],
-    enlaces: [{ texto: "docs/resultados/metricas_modelos.json", href: ARCHIVO("docs/resultados/metricas_modelos.json") }],
+    enlaces: [
+      { texto: "docs/resultados/metricas_modelos.json", href: ARCHIVO("docs/resultados/metricas_modelos.json") },
+      { texto: "docs/resultados/evolucion_metricas.json", href: ARCHIVO("docs/resultados/evolucion_metricas.json") },
+    ],
     enLaApp: { texto: "Comparar modelos", href: "/modelos" },
   },
   {
@@ -385,7 +400,7 @@ export const ENTREGABLES: Entregable[] = [
       {
         titulo: "Carga de CSV",
         parrafos: [
-          "Ejemplo real con 02_carga_nueva.csv: «Se enviaron 6.000 filas para carga: se cargaron 5.000 filas exitosamente, 600 filas no fueron cargadas por duplicidad y 400 eran inválidas.»",
+          "Ejemplo real con 02_parte_30.csv: «Se enviaron 76.606 filas para carga: se cargaron 75.806 filas exitosamente, 600 filas no fueron cargadas por duplicidad y 200 eran inválidas.»",
           "¿Se guarda el CSV? No. Se guardan las filas válidas en productos, las rechazadas con su motivo en filas_rechazadas y los datos de la carga (nombre, tamaño, SHA-256 y conteos) en cargas_csv.",
         ],
       },
