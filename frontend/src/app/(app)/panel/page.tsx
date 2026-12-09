@@ -27,7 +27,7 @@ import {
   TituloDeSeccion,
   cx,
 } from "@/components/ui";
-import { RUTAS, api } from "@/lib/api";
+import { RUTAS, api, mensajeDeError } from "@/lib/api";
 import { NOMBRES_ALGORITMO, decimal, fechaHora, numero, porcentaje } from "@/lib/formato";
 import { useSesion } from "@/lib/sesion";
 import type { Entrenamiento, ResumenDeDatos, ResumenDePredicciones, SaludIa } from "@/lib/tipos";
@@ -281,7 +281,9 @@ export default function PaginaPanel() {
         ) : (
           <Tarjeta className="lg:col-span-3" retraso={0.05}>
             <TituloDeSeccion titulo="Tus predicciones por grado" descripcion="Lo que respondió el modelo para tus productos." />
-            {resumen.datos && resumen.datos.total > 0 ? (
+            {resumen.error ? (
+              <Aviso tipo="error">{mensajeDeError(resumen.error)}</Aviso>
+            ) : resumen.datos && resumen.datos.total > 0 ? (
               <DistribucionDeGrados conteos={resumen.datos.por_grado_ia} />
             ) : (
               <p className="py-10 text-center text-sm text-tinta-suave">
@@ -332,8 +334,9 @@ export default function PaginaPanel() {
                   <Database className="size-5" />
                 </span>
                 <p className="text-sm text-tinta-suave">
-                  Cuando escribes el Nutri-Score real de un producto, esa fila se usa en el próximo
-                  entrenamiento. Así el modelo aprende de los casos reales.
+                  Cuando escribes el Nutri-Score real de un producto, esa fila entra en los
+                  entrenamientos que usan predicciones (la opción por defecto). Así el modelo aprende
+                  de los casos reales.
                 </p>
               </div>
             </Tarjeta>

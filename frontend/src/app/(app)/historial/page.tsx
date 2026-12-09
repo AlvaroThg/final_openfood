@@ -53,11 +53,21 @@ function Interruptor({ activo, alCambiar, children }: { activo: boolean; alCambi
   );
 }
 
-function CeldaReal({ prediccion, alGuardar }: { prediccion: Prediccion; alGuardar: (p: Prediccion) => void }) {
+function CeldaReal({
+  prediccion,
+  propia,
+  alGuardar,
+}: {
+  prediccion: Prediccion;
+  propia: boolean;
+  alGuardar: (p: Prediccion) => void;
+}) {
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (prediccion.nutriscore_real) return <ChipGrado grado={prediccion.nutriscore_real} tamano="sm" />;
+  // Solo quien hizo la predicción puede escribir su resultado real (el backend también lo exige).
+  if (!propia) return <span className="text-tinta-tenue">Pendiente</span>;
 
   async function guardar(g: Grado) {
     try {
@@ -97,7 +107,7 @@ function CeldaReal({ prediccion, alGuardar }: { prediccion: Prediccion; alGuarda
 }
 
 export default function PaginaHistorial() {
-  const { esAdmin } = useSesion();
+  const { esAdmin, usuario } = useSesion();
   const [pagina, setPagina] = useState(1);
   const [todas, setTodas] = useState(false);
   const [pendientes, setPendientes] = useState(false);
@@ -112,6 +122,8 @@ export default function PaginaHistorial() {
   const filas = (lista.datos?.elementos ?? []).map((p) => cambios[p.id] ?? p);
   const alGuardar = (p: Prediccion) => {
     setCambios((c) => ({ ...c, [p.id]: p }));
+    // Con "solo pendientes" la fila guardada debe salir de la lista y el total cambia.
+    void lista.recargar();
     void resumen.recargar();
   };
 
@@ -194,7 +206,7 @@ export default function PaginaHistorial() {
                       {todas && <td className="max-w-[180px] truncate px-2 py-2.5 text-tinta-suave">{p.usuario_email}</td>}
                       <td className="px-2 py-2.5"><ChipGrado grado={p.nutriscore_ia} tamano="sm" /></td>
                       <td className="px-2 py-2.5 numeros">{porcentaje(p.confianza)}</td>
-                      <td className="px-2 py-2.5"><CeldaReal prediccion={p} alGuardar={alGuardar} /></td>
+                      <td className="px-2 py-2.5"><CeldaReal prediccion={p} propia={p.usuario_id === usuario?.id} alGuardar={alGuardar} /></td>
                       <td className="px-2 py-2.5">
                         {p.acierto === null ? (
                           <span className="text-tinta-tenue">—</span>

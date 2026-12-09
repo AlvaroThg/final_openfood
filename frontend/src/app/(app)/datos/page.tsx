@@ -278,7 +278,7 @@ function FilasRechazadas({ carga }: { carga: Carga }) {
         ))}
       </div>
       {!filas.datos ? (
-        <Esqueleto className="h-48" />
+        filas.error ? <Aviso tipo="error">{mensajeDeError(filas.error)}</Aviso> : <Esqueleto className="h-48" />
       ) : filas.datos.total === 0 ? (
         <Vacio icono={<CircleCheck className="size-6" />} titulo="Ninguna fila rechazada">
           Todas las filas de este archivo se cargaron.

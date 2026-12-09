@@ -37,6 +37,14 @@ export class ErrorApi extends Error {
     }
     return porCampo;
   }
+
+  /** Motivos que no apuntan a un campo, como "Las grasas saturadas superan a las grasas totales". */
+  erroresSinCampo(): string[] {
+    return this.detalles
+      .filter((detalle) => !Array.isArray(detalle.campo) || detalle.campo.length === 0)
+      .map((detalle) => String(detalle.mensaje ?? ""))
+      .filter(Boolean);
+  }
 }
 
 const CODIGOS_PARA_RENOVAR = new Set(["TOKEN_EXPIRADO", "FALTA_TOKEN"]);
