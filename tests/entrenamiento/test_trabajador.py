@@ -160,17 +160,25 @@ def test_una_escritura_tardia_no_revive_un_pedido_abandonado(
         pg.con_contexto(conexion, None, "servicio")
         conexion.execute(
             "UPDATE entrenamientos SET estado = 'fallido', iniciado_en = now(),"
-            " terminado_en = now(), error = 'abandonado' WHERE id = %s",
+            " latido_en = now() - interval '1 hour', terminado_en = now() - interval '1 hour',"
+            " error = 'abandonado' WHERE id = %s",
             (pedido,),
         )
+    consulta = (
+        "SELECT estado, error, activacion, etapa, latido_en, terminado_en"
+        " FROM entrenamientos WHERE id = %s"
+    )
+    antes = _fila(base, consulta, pedido)
+
     repositorio = trabajador.entrenamientos
     repositorio.latido(pedido)
     repositorio.cambiar_etapa(pedido, Etapa.EVALUANDO)
-    repositorio.terminar(pedido, Activacion.ACTIVADO)
     repositorio.fallar(pedido, "otro error")
-    entrenamiento = _fila(
-        base, "SELECT estado, error, activacion, etapa FROM entrenamientos WHERE id = %s", pedido
-    )
-    assert entrenamiento["estado"] == "fallido"
-    assert entrenamiento["error"] == "abandonado"
-    assert entrenamiento["activacion"] == "no_solicitada"
+    assert _fila(base, consulta, pedido) == antes  # ninguna de las tres cambió nada
+
+    repositorio.terminar(pedido, Activacion.ACTIVADO)
+    despues = _fila(base, consulta, pedido)
+    # Sigue fallido, pero el pedido avisa que el trabajador terminó y con qué activación.
+    assert {**despues, "error": None} == {**antes, "error": None}
+    assert despues["error"].startswith("abandonado Después de eso el trabajador terminó igual")
+    assert "activación: activado" in despues["error"]

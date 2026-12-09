@@ -394,7 +394,15 @@ function Contenido() {
       <Tarjeta className="mt-6">
         <TituloDeSeccion titulo="Historial de cargas" descripcion="Haz clic en una carga para ver sus filas no cargadas." />
         {!cargas.datos ? (
-          <Esqueleto className="h-40" />
+          cargas.error ? (
+            <Aviso tipo="error" titulo={mensajeDeError(cargas.error)}>
+              <Boton variante="secundario" className="mt-2" onClick={() => void cargas.recargar()}>
+                Reintentar
+              </Boton>
+            </Aviso>
+          ) : (
+            <Esqueleto className="h-40" />
+          )
         ) : cargas.datos.total === 0 ? (
           <Vacio icono={<FileSpreadsheet className="size-6" />} titulo="Aún no hay cargas">
             Empieza con <code>datos/01_carga_inicial.csv</code>.

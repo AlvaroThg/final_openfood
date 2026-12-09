@@ -167,6 +167,19 @@ class RepositorioDeEntrenamientosPostgres(RepositorioDeEntrenamientos):
                 " terminado_en = now() WHERE id = %s AND estado = 'entrenando'",
                 (str(activacion), entrenamiento_id),
             )
+            if cursor.rowcount == 0:
+                # Otro proceso ya lo marcó abandonado, pero el trabajador terminó: el modelo
+                # quedó guardado y quizá activo. Se deja constancia en el pedido para que el
+                # admin revise Modelos antes de volver a pedirlo.
+                db.execute(
+                    "UPDATE entrenamientos SET error = error || %s"
+                    " WHERE id = %s AND estado = 'fallido'",
+                    (
+                        " Después de eso el trabajador terminó igual: el modelo se guardó"
+                        f" (activación: {activacion}). Revisa Modelos antes de volver a pedirlo.",
+                        entrenamiento_id,
+                    ),
+                )
             _avisar_si_ya_no_entrenaba(cursor.rowcount, entrenamiento_id, "terminar")
 
     def fallar(self, entrenamiento_id: int, error: str) -> None:

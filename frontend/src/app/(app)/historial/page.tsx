@@ -4,7 +4,7 @@
 // aunque alguien cambie la URL); el administrador puede pedir las de todos.
 import { motion } from "motion/react";
 import { CircleCheck, CircleX, History, Users } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ChipGrado } from "@/components/grados";
@@ -120,11 +120,26 @@ export default function PaginaHistorial() {
   const resumen = useConsulta<ResumenDePredicciones>(`${RUTAS.ia}/predicciones/resumen?todas=${todas && esAdmin}`);
 
   const filas = (lista.datos?.elementos ?? []).map((p) => cambios[p.id] ?? p);
+  // El guardado termina después: debe recargar la consulta de ese momento (página y filtros
+  // actuales), no la que existía al empezar.
+  const recargas = useRef({ lista: lista.recargar, resumen: resumen.recargar });
+  useEffect(() => {
+    recargas.current = { lista: lista.recargar, resumen: resumen.recargar };
+  }, [lista.recargar, resumen.recargar]);
+  // Si la página quedó vacía (por ejemplo, se guardó el último pendiente de la página 2), ir a la
+  // última página que todavía tiene filas.
+  const total = lista.datos?.total;
+  const vacia = lista.datos?.elementos.length === 0;
+  useEffect(() => {
+    if (vacia && total !== undefined && pagina > 1) {
+      setPagina(Math.max(1, Math.ceil(total / POR_PAGINA)));
+    }
+  }, [vacia, total, pagina]);
   const alGuardar = (p: Prediccion) => {
     setCambios((c) => ({ ...c, [p.id]: p }));
     // Con "solo pendientes" la fila guardada debe salir de la lista y el total cambia.
-    void lista.recargar();
-    void resumen.recargar();
+    void recargas.current.lista();
+    void recargas.current.resumen();
   };
 
   return (

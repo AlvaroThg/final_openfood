@@ -15,7 +15,7 @@ Cómo entra un dato, cómo se entrena, evalúa, aprueba y activa un modelo. Todo
 | Coherencia | Grasas saturadas o trans > grasas totales; azúcares > carbohidratos; grasas + carbohidratos + proteínas + sal > 105 g. La fila se descarta. |
 | Duplicados | Por código de barras; se conserva la última aparición. |
 
-**Carga en el sistema.** El admin sube el CSV desde la interfaz y `validar_filas` clasifica cada fila con las mismas reglas de obligatorios, rangos y coherencia (sección 2 del script), con una diferencia: en la preparación un valor fuera de rango pasa a faltante y la fila sigue, mientras que en la carga ese valor hace **inválida** la fila completa, aunque el nutriente sea opcional. La carga no corrige datos: los rechaza con su motivo. Las inválidas no se cargan y quedan con su motivo; las duplicadas (código ya cargado o repetido en el archivo) tampoco. El resultado de la demo:
+**Carga en el sistema.** El admin sube el CSV desde la interfaz y `validar_filas` clasifica cada fila con las mismas reglas de obligatorios, rangos y coherencia (sección 2 del script), con una diferencia: en la preparación un valor fuera de rango pasa a faltante (si el nutriente es obligatorio, la fila se descarta después por faltarle; si es opcional, la fila sigue si pasa los demás filtros), mientras que en la carga ese valor hace **inválida** la fila completa, aunque el nutriente sea opcional. La carga no corrige datos: los rechaza con su motivo. Las inválidas no se cargan y quedan con su motivo; las duplicadas (código ya cargado o repetido en el archivo) tampoco. El resultado de la demo:
 
 | Archivo | Enviadas | Nuevas | Duplicadas | Inválidas |
 |---|---|---|---|---|

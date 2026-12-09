@@ -24,12 +24,14 @@ Los servicios del sistema importan estas mismas funciones (no hay una segunda co
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import io
 import json
 import re
 import sys
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from importlib.metadata import version as version_instalada
 from pathlib import Path
@@ -313,14 +315,18 @@ def leer_csv(origen: bytes | str | Path) -> pd.DataFrame:
         ) from error
     primera_linea = texto.split("\n", 1)[0]
     separador = ";" if primera_linea.count(";") > primera_linea.count(",") else ","
+    # Columnas repetidas, revisadas en el encabezado original: pandas renombra la segunda
+    # aparición ("codigo.1") y la validación seguiría con la primera sin avisar.
+    encabezado = next(csv.reader(io.StringIO(texto), delimiter=separador), [])
+    apariciones = Counter(columna.strip().lower() for columna in encabezado)
+    repetidas = sorted(columna for columna, veces in apariciones.items() if veces > 1)
+    if repetidas:
+        raise ArchivoInvalidoError(f"Columnas repetidas en el encabezado: {', '.join(repetidas)}")
     try:
         tabla = pd.read_csv(io.StringIO(texto), sep=separador, dtype=str, keep_default_na=False)
     except (pd.errors.ParserError, ValueError) as error:
         raise ArchivoInvalidoError(f"No se pudo leer como CSV: {error}") from error
     tabla.columns = [str(columna).strip().lower() for columna in tabla.columns]
-    repetidas = sorted({c for c in tabla.columns if list(tabla.columns).count(c) > 1})
-    if repetidas:
-        raise ArchivoInvalidoError(f"Columnas repetidas en el encabezado: {', '.join(repetidas)}")
     faltantes = [
         c
         for c in (COLUMNA_CODIGO, COLUMNA_OBJETIVO, *COLUMNAS_OBLIGATORIAS)
