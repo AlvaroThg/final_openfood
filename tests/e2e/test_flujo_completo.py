@@ -103,7 +103,7 @@ def admin(cliente: httpx.Client) -> dict[str, str]:
         _omitir("Faltan E2E_ADMIN_EMAIL y E2E_ADMIN_CONTRASENA")
     cabecera = _iniciar_sesion(cliente, email, contrasena)
     resumen = cliente.get("/api/entrenamiento/datos/resumen", headers=cabecera).json()
-    if resumen["productos_csv"] or resumen["predicciones"] or resumen["modelos"]:
+    if any(resumen[clave] for clave in ("cargas", "productos_csv", "predicciones", "modelos")):
         _omitir("La base ya tiene datos: esta prueba se corre sobre un sistema recién creado")
     return cabecera
 
@@ -323,8 +323,12 @@ def _modelos(cliente: httpx.Client, admin: dict[str, str]) -> Any:
 def _esperar_entrenamiento(cliente: httpx.Client, admin: dict[str, str], id_: int) -> Any:
     limite = time.monotonic() + ESPERA_ENTRENAMIENTO_S
     while time.monotonic() < limite:
-        entrenamiento = cliente.get(f"/api/entrenamiento/entrenamientos/{id_}", headers=admin)
-        entrenamiento = entrenamiento.json()
+        respuesta = cliente.get(f"/api/entrenamiento/entrenamientos/{id_}", headers=admin)
+        if respuesta.status_code != 200:
+            # Por ejemplo 401 TOKEN_EXPIRADO si los entrenamientos tardan más que el token de
+            # acceso (15 min): mejor un fallo que lo diga que un KeyError en "estado".
+            pytest.fail(f"Consultar el entrenamiento {id_} respondió {respuesta.text}")
+        entrenamiento = respuesta.json()
         if entrenamiento["estado"] in ("terminado", "fallido"):
             return entrenamiento
         time.sleep(2)

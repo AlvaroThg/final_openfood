@@ -68,6 +68,7 @@ def test_predice_con_la_version_exacta_del_modelo(
     prediccion = _predecir(cliente, _como(personas, "ana"))
     assert prediccion["nutriscore_ia"] in "ABCDE"
     assert prediccion["modelo"]["id"] == modelo
+    assert prediccion["modelo"]["algoritmo"] == "arbol_decision"  # el que de verdad se entrenó
     assert sum(prediccion["probabilidades"].values()) == pytest.approx(1, abs=1e-3)
     assert prediccion["nutriscore_real"] is None and prediccion["acierto"] is None
 

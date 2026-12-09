@@ -70,7 +70,14 @@ def modelo_real_aprobado(base: str, admin_id: uuid.UUID) -> int:
     resultado = ml.entrenar_modelo(datos, "arbol_decision")
     archivo = ml.modelo_a_bytes(resultado.pipeline)
     muestra = ml.crear_muestra_control(resultado.pipeline, ml.dividir_datos(datos)["validacion"])
-    modelo_id = pg.crear_modelo(base, pg.crear_entrenamiento(base, admin_id))
+    # El algoritmo y los hiperparámetros guardados son los del modelo que de verdad se entrenó.
+    algoritmo, hiperparametros = resultado.algoritmo, resultado.hiperparametros
+    modelo_id = pg.crear_modelo(
+        base,
+        pg.crear_entrenamiento(base, admin_id, algoritmo, hiperparametros),
+        algoritmo,
+        hiperparametros,
+    )
     with pg.conectar("app_entrenamiento", base) as conexion:
         pg.con_contexto(conexion, None, "servicio")
         conexion.execute("UPDATE modelos SET estado = 'evaluando' WHERE id = %s", (modelo_id,))

@@ -154,3 +154,5 @@ def test_un_hiperparametro_fuera_de_rango_se_rechaza(cliente: TestClient, admin:
         headers=cabecera(admin, Rol.ADMIN),
     )
     assert respuesta.status_code == 422
+    # La base está vacía: DATOS_INSUFICIENTES también sería 422; el código distingue los dos.
+    assert respuesta.json()["error"]["codigo"] == "OPCIONES_INVALIDAS"

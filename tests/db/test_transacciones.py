@@ -60,3 +60,17 @@ def test_un_error_deshace_todo(pool: Pool, base: str) -> None:
     with pg.conectar("lector", base) as conexion:
         fila = conexion.execute("SELECT estado FROM modelos WHERE id = %s", (modelo,)).fetchone()
     assert fila == {"estado": "candidato"}
+
+
+def test_una_excepcion_deshace_una_escritura_valida(pool: Pool, base: str) -> None:
+    admin = pg.crear_usuario(base, "docente@ejemplo.com", "admin")
+    modelo = pg.crear_modelo(base, pg.crear_entrenamiento(base, admin))
+    pg.aprobar_modelo(base, modelo)
+    with pytest.raises(RuntimeError), transaccion(pool, rol="servicio") as conexion:
+        # Esta activación es válida (aprobado → activo) y se ejecuta; la excepción de Python
+        # que viene después debe deshacerla.
+        conexion.execute("UPDATE modelos SET estado = 'activo' WHERE id = %s", (modelo,))
+        raise RuntimeError("falla después de escribir")
+    with pg.conectar("lector", base) as conexion:
+        fila = conexion.execute("SELECT estado FROM modelos WHERE id = %s", (modelo,)).fetchone()
+    assert fila == {"estado": "aprobado"}

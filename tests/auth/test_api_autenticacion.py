@@ -10,8 +10,10 @@ import hashlib
 from collections.abc import Iterator
 
 import pytest
+from cryptography.hazmat.primitives import serialization
 from fastapi.testclient import TestClient
 
+from comun.tokens import AUDIENCIA_INTERNA, Rol, verificar_token
 from services.auth_service.app.configuracion import Configuracion
 from services.auth_service.app.contenedor import armar_contenedor
 from services.auth_service.app.main import crear_aplicacion
@@ -160,6 +162,14 @@ def test_token_de_servicio_solo_con_el_secreto_correcto(cliente: TestClient) -> 
     )
     assert bueno.status_code == 200
     assert malo.json()["error"]["codigo"] == "CLIENTE_INVALIDO"
+    cuerpo = bueno.json()
+    assert cuerpo["expira_en_s"] == 300
+    publica = serialization.load_pem_private_key(clave_privada_pem(), None).public_key()
+    datos = verificar_token(
+        cuerpo["token_acceso"], buscar_clave=lambda _kid: publica, audiencia=AUDIENCIA_INTERNA
+    )
+    assert (datos.sujeto, datos.rol) == ("retrain_service", Rol.SERVICIO)
+    assert datos.expira_en - datos.emitido_en == 300
 
 
 def test_salud_y_jwks(cliente: TestClient) -> None:
