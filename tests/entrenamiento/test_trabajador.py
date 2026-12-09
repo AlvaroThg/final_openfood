@@ -16,6 +16,7 @@ import pytest
 from comun.base_datos import crear_pool
 from comun.tokens import Rol
 from services.retrain_service.app.configuracion import Configuracion
+from services.retrain_service.app.dominio.entrenamientos import Activacion, Etapa
 from services.retrain_service.app.interfaces.servicios import ClienteDeActivacion
 from services.retrain_service.app.repositorios.entrenamientos import (
     RepositorioDeEntrenamientosPostgres,
@@ -149,3 +150,27 @@ def test_un_pedido_abandonado_se_marca_fallido(
     entrenamiento = _fila(base, "SELECT estado, error FROM entrenamientos WHERE id = %s", pedido)
     assert entrenamiento["estado"] == "fallido"
     assert entrenamiento["error"]
+
+
+def test_una_escritura_tardia_no_revive_un_pedido_abandonado(
+    base: str, admin: UUID, trabajador: Trabajador
+) -> None:
+    pedido = pg.crear_entrenamiento(base, admin)
+    with pg.conectar("app_entrenamiento", base) as conexion:
+        pg.con_contexto(conexion, None, "servicio")
+        conexion.execute(
+            "UPDATE entrenamientos SET estado = 'fallido', iniciado_en = now(),"
+            " terminado_en = now(), error = 'abandonado' WHERE id = %s",
+            (pedido,),
+        )
+    repositorio = trabajador.entrenamientos
+    repositorio.latido(pedido)
+    repositorio.cambiar_etapa(pedido, Etapa.EVALUANDO)
+    repositorio.terminar(pedido, Activacion.ACTIVADO)
+    repositorio.fallar(pedido, "otro error")
+    entrenamiento = _fila(
+        base, "SELECT estado, error, activacion, etapa FROM entrenamientos WHERE id = %s", pedido
+    )
+    assert entrenamiento["estado"] == "fallido"
+    assert entrenamiento["error"] == "abandonado"
+    assert entrenamiento["activacion"] == "no_solicitada"

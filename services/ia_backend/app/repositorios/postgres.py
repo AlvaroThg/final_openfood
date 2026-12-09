@@ -17,7 +17,11 @@ from comun.registros import solicitud_actual
 from comun.tokens import Rol
 from entrenamiento_nutriscore import COLUMNAS_ENTRADA
 
-from ..dominio.errores import PrediccionNoEncontradaError, ResultadoRealYaRegistradoError
+from ..dominio.errores import (
+    ModeloNoEncontradoError,
+    PrediccionNoEncontradaError,
+    ResultadoRealYaRegistradoError,
+)
 from ..dominio.modelos import EstadoModelo, FichaDeModelo
 from ..dominio.predicciones import (
     PaginaDePredicciones,
@@ -144,7 +148,7 @@ class RepositorioDeModelosPostgres(RepositorioDeModelos):
             ).fetchall()
         return {**fila, "historial": historial}
 
-    def activar(self, modelo_id: int, quien: Identidad) -> int | None:
+    def activar(self, modelo_id: int, quien: Identidad) -> tuple[int | None, FichaDeModelo]:
         usuario_id = None if quien.rol is Rol.SERVICIO else quien.usuario_id
         with transaccion(self._pool, usuario_id=usuario_id, rol=quien.rol) as db:
             # Un candado de transacción evita dos activaciones simultáneas (p. ej. el worker y
@@ -157,8 +161,14 @@ class RepositorioDeModelosPostgres(RepositorioDeModelos):
                 db.execute(
                     "UPDATE modelos SET estado = 'archivado' WHERE id = %s", (anterior["id"],)
                 )
-            db.execute("UPDATE modelos SET estado = 'activo' WHERE id = %s", (modelo_id,))
-        return anterior["id"] if anterior else None
+            activo = db.execute(
+                f"UPDATE modelos SET estado = 'activo' WHERE id = %s"  # noqa: S608
+                f" RETURNING {_COLUMNAS_FICHA}",
+                (modelo_id,),
+            ).fetchone()
+            if activo is None:  # se revisó antes de cargar; aquí se deshace todo
+                raise ModeloNoEncontradoError(str(modelo_id))
+        return (anterior["id"] if anterior else None), _a_ficha(activo)
 
 
 class RepositorioDePrediccionesPostgres(RepositorioDePredicciones):
