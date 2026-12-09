@@ -95,9 +95,9 @@ class GestorDelModeloActivo:
             nuevo = self._verificar_y_cargar(ficha)
             anterior_id = cargado_id
             if ficha.estado is not EstadoModelo.ACTIVO:
-                anterior_id = self._modelos.activar(modelo_id, quien)
+                anterior_id, ficha_activa = self._modelos.activar(modelo_id, quien)
                 nuevo = ModeloEnMemoria(
-                    ficha=self._modelos.buscar(modelo_id) or ficha,
+                    ficha=ficha_activa,
                     pipeline=nuevo.pipeline,
                     cargado_en=nuevo.cargado_en,
                 )

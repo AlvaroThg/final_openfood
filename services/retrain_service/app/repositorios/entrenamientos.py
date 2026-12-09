@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import logging
 from contextlib import AbstractContextManager
 from typing import Any
 
@@ -21,6 +22,8 @@ from ..dominio.entrenamientos import (
     PedidoDeEntrenamiento,
 )
 from ..interfaces.repositorios import RepositorioDeEntrenamientos
+
+logger = logging.getLogger(__name__)
 
 _COLUMNAS = (
     "e.id, e.solicitado_por, u.email AS solicitado_por_email, e.algoritmo, e.hiperparametros,"
@@ -127,6 +130,8 @@ class RepositorioDeEntrenamientosPostgres(RepositorioDeEntrenamientos):
         return int(fila["n"]) if fila else 0
 
     # ---------------------------------------------------------------- trabajador
+    # Las escrituras del trabajador solo valen mientras el pedido sigue 'entrenando': si otro
+    # proceso ya lo marcó abandonado (fallido), una escritura tardía no puede revivirlo.
     def tomar_siguiente(self) -> Entrenamiento | None:
         with self._como_trabajador() as db:
             # SKIP LOCKED: si hubiera dos trabajadores, nunca tomarían el mismo pedido.
@@ -142,31 +147,49 @@ class RepositorioDeEntrenamientosPostgres(RepositorioDeEntrenamientos):
     def latido(self, entrenamiento_id: int) -> None:
         with self._como_trabajador() as db:
             db.execute(
-                "UPDATE entrenamientos SET latido_en = now() WHERE id = %s", (entrenamiento_id,)
+                "UPDATE entrenamientos SET latido_en = now()"
+                " WHERE id = %s AND estado = 'entrenando'",
+                (entrenamiento_id,),
             )
 
     def cambiar_etapa(self, entrenamiento_id: int, etapa: Etapa) -> None:
         with self._como_trabajador() as db:
             db.execute(
-                "UPDATE entrenamientos SET etapa = %s, latido_en = now() WHERE id = %s",
+                "UPDATE entrenamientos SET etapa = %s, latido_en = now()"
+                " WHERE id = %s AND estado = 'entrenando'",
                 (str(etapa), entrenamiento_id),
             )
 
     def terminar(self, entrenamiento_id: int, activacion: Activacion) -> None:
         with self._como_trabajador() as db:
-            db.execute(
+            cursor = db.execute(
                 "UPDATE entrenamientos SET estado = 'terminado', etapa = NULL, activacion = %s,"
-                " terminado_en = now() WHERE id = %s",
+                " terminado_en = now() WHERE id = %s AND estado = 'entrenando'",
                 (str(activacion), entrenamiento_id),
             )
+            if cursor.rowcount == 0:
+                # Otro proceso ya lo marcó abandonado, pero el trabajador terminó: el modelo
+                # quedó guardado y quizá activo. Se deja constancia en el pedido para que el
+                # admin revise Modelos antes de volver a pedirlo.
+                db.execute(
+                    "UPDATE entrenamientos SET error = error || %s"
+                    " WHERE id = %s AND estado = 'fallido'",
+                    (
+                        " Después de eso el trabajador terminó igual: el modelo se guardó"
+                        f" (activación: {activacion}). Revisa Modelos antes de volver a pedirlo.",
+                        entrenamiento_id,
+                    ),
+                )
+            _avisar_si_ya_no_entrenaba(cursor.rowcount, entrenamiento_id, "terminar")
 
     def fallar(self, entrenamiento_id: int, error: str) -> None:
         with self._como_trabajador() as db:
-            db.execute(
+            cursor = db.execute(
                 "UPDATE entrenamientos SET estado = 'fallido', error = %s,"
-                " terminado_en = now() WHERE id = %s",
+                " terminado_en = now() WHERE id = %s AND estado = 'entrenando'",
                 (error[:2000], entrenamiento_id),
             )
+            _avisar_si_ya_no_entrenaba(cursor.rowcount, entrenamiento_id, "fallar")
 
     def fallar_abandonados(self, sin_latido_s: int) -> int:
         with self._como_trabajador() as db:
@@ -177,3 +200,11 @@ class RepositorioDeEntrenamientosPostgres(RepositorioDeEntrenamientos):
                 (sin_latido_s,),
             )
             return cursor.rowcount
+
+
+def _avisar_si_ya_no_entrenaba(filas: int, entrenamiento_id: int, accion: str) -> None:
+    if filas == 0:
+        logger.warning(
+            "entrenamiento_ya_no_estaba_en_curso",
+            extra={"entrenamiento_id": entrenamiento_id, "accion": accion},
+        )

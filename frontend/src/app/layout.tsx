@@ -3,7 +3,7 @@ import "@fontsource-variable/figtree";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 
-import { ProveedorDeSesion } from "@/lib/sesion";
+import { Proveedores } from "@/components/proveedores";
 
 import "./globals.css";
 
@@ -20,7 +20,7 @@ export default function RaizLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="es">
       <body>
-        <ProveedorDeSesion>{children}</ProveedorDeSesion>
+        <Proveedores>{children}</Proveedores>
       </body>
     </html>
   );

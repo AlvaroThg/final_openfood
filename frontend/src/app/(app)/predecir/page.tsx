@@ -109,7 +109,7 @@ function ResultadoReal({ prediccion, alGuardar }: { prediccion: Prediccion; alGu
             {prediccion.acierto ? "¡El modelo acertó!" : "El modelo se equivocó"} · real{" "}
             <ChipGrado grado={prediccion.nutriscore_real} tamano="sm" className="align-middle" />
           </p>
-          <p className="text-tinta-suave">Guardado. Esta fila se usará en el próximo entrenamiento.</p>
+          <p className="text-tinta-suave">Guardado. Esta fila entra en los entrenamientos que usan predicciones (la opción por defecto).</p>
         </div>
       </motion.div>
     );
@@ -197,6 +197,7 @@ export default function PaginaPredecir() {
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [porCampo, setPorCampo] = useState<Record<string, string>>({});
+  const [motivos, setMotivos] = useState<string[]>([]);
   const [prediccion, setPrediccion] = useState<Prediccion | null>(null);
 
   const obligatorios = useMemo(() => esquema.datos?.nutrientes.filter((n) => n.obligatorio) ?? [], [esquema.datos]);
@@ -214,6 +215,7 @@ export default function PaginaPredecir() {
     setEnviando(true);
     setError(null);
     setPorCampo({});
+    setMotivos([]);
     try {
       setPrediccion(
         await api<Prediccion>(`${RUTAS.ia}/predicciones`, { metodo: "POST", cuerpo: armarCuerpo(valores, esquema.datos) }),
@@ -223,6 +225,7 @@ export default function PaginaPredecir() {
       if (e instanceof ErrorApi) {
         const errores = e.erroresPorCampo();
         setPorCampo(errores);
+        setMotivos(e.erroresSinCampo());
         if (opcionales.some((n) => errores[n.columna])) setMasDatos(true);
       }
     } finally {
@@ -342,7 +345,18 @@ export default function PaginaPredecir() {
                 </Selector>
               </div>
 
-              {error && <Aviso tipo="error" className="mt-6" titulo={error}>{Object.values(porCampo).some(Boolean) && "Revisa los campos marcados en rojo."}</Aviso>}
+              {error && (
+                <Aviso tipo="error" className="mt-6" titulo={error}>
+                  {motivos.length > 0 && (
+                    <ul className="list-disc pl-5">
+                      {motivos.map((m) => (
+                        <li key={m}>{m}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {Object.values(porCampo).some(Boolean) && "Revisa los campos marcados en rojo."}
+                </Aviso>
+              )}
 
               <div className="mt-6 flex flex-wrap gap-3">
                 <Boton type="submit" cargando={enviando} icono={!enviando && <BrainCircuit className="size-4" />} className="px-6 py-3">
@@ -351,9 +365,11 @@ export default function PaginaPredecir() {
                 <Boton
                   type="button"
                   variante="fantasma"
+                  disabled={enviando}
                   onClick={() => {
                     setValores({});
                     setPorCampo({});
+                    setMotivos([]);
                     setError(null);
                     setPrediccion(null);
                   }}
@@ -368,7 +384,7 @@ export default function PaginaPredecir() {
         <div className="lg:sticky lg:top-8 lg:col-span-2">
           <AnimatePresence mode="wait">
             {prediccion ? (
-              <TarjetaDeResultado key={prediccion.id} prediccion={prediccion} alCambiar={setPrediccion} />
+              <TarjetaDeResultado key={prediccion.id} prediccion={prediccion} alCambiar={(p) => setPrediccion((actual) => (actual?.id === p.id ? p : actual))} />
             ) : (
               <motion.div
                 key="vacio"

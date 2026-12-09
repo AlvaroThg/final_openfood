@@ -16,7 +16,7 @@
 - **Fuente:** Open Food Facts (Kaggle `openfoodfacts/world-food-facts`), 356.027 filas leídas.
 - **Objetivo:** `nutriscore` (en el original, `nutrition_grade_fr`).
 - **Excluidas por fuga de información:** `nutrition-score-fr_100g` y `nutrition-score-uk_100g`, de las que el grado se deriva por umbrales.
-- **Entradas:** 18 numéricas por 100 g y 2 categorías de alimento, definidas en `NUTRIENTES` y `CATEGORIAS` de [ml/entrenamiento_nutriscore.py](../ml/entrenamiento_nutriscore.py). Cinco son obligatorias: energía, grasas saturadas, azúcares, proteínas y sal.
+- **Entradas:** 18 numéricas y 2 categorías de alimento. 14 numéricas son cantidades por 100 g (energía en kJ, las otras 13 en g), una es un porcentaje (`frutas_verduras_pct`) y 3 son recuentos de ingredientes sin normalizar por peso (`aditivos`, `aceite_palma` y `posible_aceite_palma`); al predecir se escriben igual que en el entrenamiento. Están definidas en `NUTRIENTES` y `CATEGORIAS` de [ml/entrenamiento_nutriscore.py](../ml/entrenamiento_nutriscore.py). Cinco son obligatorias: energía, grasas saturadas, azúcares, proteínas y sal.
 - **Limpieza:** valores fuera de rango físico → faltante; filas imposibles o sin los obligatorios → descartadas; duplicados por código → se conserva uno.
 - **Carga inicial:** 247.684 productos; con la segunda carga de la demo, 252.684.
 - **División:** por hash del código de barras: 173.656 para entrenar, 37.229 para validar (decide la aprobación) y 36.799 para prueba (solo se informa).

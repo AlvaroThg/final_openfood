@@ -30,6 +30,7 @@ import json
 import re
 import sys
 import time
+from collections import Counter
 from dataclasses import asdict, dataclass, field
 from importlib.metadata import version as version_instalada
 from pathlib import Path
@@ -245,7 +246,8 @@ def reglas_incumplidas(tabla: pd.DataFrame) -> pd.DataFrame:
 ESTADO_NUEVA = "nueva"
 ESTADO_DUPLICADA = "duplicada"
 ESTADO_INVALIDA = "invalida"
-PATRON_CODIGO = rf"\d{{1,{LARGO_MAXIMO_CODIGO}}}"  # solo dígitos
+# [0-9] y no \d: \d también acepta dígitos de otros alfabetos (١٢٣) y la base solo admite 0-9.
+PATRON_CODIGO = rf"[0-9]{{1,{LARGO_MAXIMO_CODIGO}}}"
 
 
 class ArchivoInvalidoError(ValueError):
@@ -313,9 +315,27 @@ def leer_csv(origen: bytes | str | Path) -> pd.DataFrame:
     primera_linea = texto.split("\n", 1)[0]
     separador = ";" if primera_linea.count(";") > primera_linea.count(",") else ","
     try:
+        # El encabezado se lee aparte, sin que pandas lo use como encabezado: así se ven los
+        # nombres tal como vienen (pandas renombraría una segunda "codigo" a "codigo.1") y se
+        # saltan las mismas líneas vacías iniciales que salta la lectura completa.
+        encabezado = pd.read_csv(
+            io.StringIO(texto),
+            sep=separador,
+            header=None,
+            nrows=1,
+            dtype=str,
+            keep_default_na=False,
+        )
         tabla = pd.read_csv(io.StringIO(texto), sep=separador, dtype=str, keep_default_na=False)
     except (pd.errors.ParserError, ValueError) as error:
         raise ArchivoInvalidoError(f"No se pudo leer como CSV: {error}") from error
+    apariciones = Counter(str(c).strip().lower() for c in encabezado.iloc[0])
+    repetidas = sorted(columna for columna, veces in apariciones.items() if veces > 1)
+    if repetidas:
+        # El motivo se guarda y se muestra: se acota a unos pocos nombres cortos.
+        muestra = ", ".join(columna[:40] for columna in repetidas[:5])
+        resto = f" y {len(repetidas) - 5} más" if len(repetidas) > 5 else ""
+        raise ArchivoInvalidoError(f"Columnas repetidas en el encabezado: {muestra}{resto}")
     tabla.columns = [str(columna).strip().lower() for columna in tabla.columns]
     faltantes = [
         c

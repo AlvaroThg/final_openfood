@@ -23,6 +23,7 @@ from alembic import command
 from alembic.config import Config
 from psycopg import sql
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
 RAIZ = Path(__file__).resolve().parents[2]
 URL_ADMIN = os.environ.get(
@@ -142,25 +143,35 @@ def crear_carga(base: str, admin_id: UUID) -> int:
     return int(fila["id"])
 
 
-def crear_entrenamiento(base: str, admin_id: UUID) -> int:
+def crear_entrenamiento(
+    base: str,
+    admin_id: UUID,
+    algoritmo: str = "lightgbm",
+    hiperparametros: dict[str, Any] | None = None,
+) -> int:
     with conectar("app_entrenamiento", base) as conexion:
         con_contexto(conexion, admin_id, "admin")
         fila = conexion.execute(
             "INSERT INTO entrenamientos (solicitado_por, algoritmo, hiperparametros, datos)"
-            " VALUES (%s, 'lightgbm', '{}', 'todos') RETURNING id",
-            (admin_id,),
+            " VALUES (%s, %s, %s, 'todos') RETURNING id",
+            (admin_id, algoritmo, Jsonb(hiperparametros or {})),
         ).fetchone()
     assert fila is not None
     return int(fila["id"])
 
 
-def crear_modelo(base: str, entrenamiento_id: int) -> int:
+def crear_modelo(
+    base: str,
+    entrenamiento_id: int,
+    algoritmo: str = "lightgbm",
+    hiperparametros: dict[str, Any] | None = None,
+) -> int:
     with conectar("app_entrenamiento", base) as conexion:
         con_contexto(conexion, None, "servicio")
         fila = conexion.execute(
             "INSERT INTO modelos (entrenamiento_id, algoritmo, hiperparametros)"
-            " VALUES (%s, 'lightgbm', '{}') RETURNING id",
-            (entrenamiento_id,),
+            " VALUES (%s, %s, %s) RETURNING id",
+            (entrenamiento_id, algoritmo, Jsonb(hiperparametros or {})),
         ).fetchone()
     assert fila is not None
     return int(fila["id"])

@@ -6,7 +6,7 @@ Trabajo final de Sistemas Inteligentes. Todo corre **en local con Docker**: **[L
 
 ## Qué hace
 
-- **Cargar datos desde la interfaz.** El administrador sube un CSV. Cada fila se revisa contra la base de datos y termina como *nueva* (se guarda), *duplicada* (ese código de barras ya existía o se repite en el archivo) o *inválida* (falta un dato obligatorio o el dato es imposible). Al final se muestra: *Se enviaron N filas para carga: se cargaron X filas exitosamente, Y filas no fueron cargadas por duplicidad y Z eran inválidas.* Las filas rechazadas quedan guardadas con su motivo.
+- **Cargar datos desde la interfaz.** El administrador sube un CSV. Cada fila se revisa contra la base de datos y termina como *nueva* (se guarda), *duplicada* (ese código de barras ya se había cargado en un CSV anterior o se repite en el archivo) o *inválida* (falta un dato obligatorio o el dato es imposible). Al final se muestra: *Se enviaron N filas para carga: se cargaron X filas exitosamente, Y filas no fueron cargadas por duplicidad y Z eran inválidas.* Las filas rechazadas quedan guardadas con su motivo.
 - **Entrenar desde la interfaz.** Se elige el algoritmo (LightGBM, Random Forest o árbol de decisión), sus hiperparámetros y los datos. El modelo se evalúa con una política de calidad y solo se activa si la aprueba.
 - **Predecir.** Cualquier usuario registrado ingresa los nutrientes y recibe el grado con la probabilidad de cada clase. Después puede escribir el **resultado real**, y esa fila también sirve para el próximo entrenamiento.
 - **Historial.** Cada predicción guarda el grado de la IA, el resultado real y el modelo exacto que la hizo.
@@ -73,7 +73,7 @@ scripts/                         init_env · preparar_csv · export_openapi · b
 
 ```bash
 docker compose -f docker-compose.test.yml up -d --wait   # PostgreSQL efímero
-pytest                                                   # 200 pruebas + 4 de punta a punta
+pytest                                                   # 207 pruebas + 4 de punta a punta
 ruff check . && mypy services/comun services/auth_service/app services/ia_backend/app services/retrain_service
 ```
 

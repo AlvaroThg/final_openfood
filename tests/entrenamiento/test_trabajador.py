@@ -16,6 +16,7 @@ import pytest
 from comun.base_datos import crear_pool
 from comun.tokens import Rol
 from services.retrain_service.app.configuracion import Configuracion
+from services.retrain_service.app.dominio.entrenamientos import Activacion, Etapa
 from services.retrain_service.app.interfaces.servicios import ClienteDeActivacion
 from services.retrain_service.app.repositorios.entrenamientos import (
     RepositorioDeEntrenamientosPostgres,
@@ -149,3 +150,35 @@ def test_un_pedido_abandonado_se_marca_fallido(
     entrenamiento = _fila(base, "SELECT estado, error FROM entrenamientos WHERE id = %s", pedido)
     assert entrenamiento["estado"] == "fallido"
     assert entrenamiento["error"]
+
+
+def test_una_escritura_tardia_no_revive_un_pedido_abandonado(
+    base: str, admin: UUID, trabajador: Trabajador
+) -> None:
+    pedido = pg.crear_entrenamiento(base, admin)
+    with pg.conectar("app_entrenamiento", base) as conexion:
+        pg.con_contexto(conexion, None, "servicio")
+        conexion.execute(
+            "UPDATE entrenamientos SET estado = 'fallido', iniciado_en = now(),"
+            " latido_en = now() - interval '1 hour', terminado_en = now() - interval '1 hour',"
+            " error = 'abandonado' WHERE id = %s",
+            (pedido,),
+        )
+    consulta = (
+        "SELECT estado, error, activacion, etapa, latido_en, terminado_en"
+        " FROM entrenamientos WHERE id = %s"
+    )
+    antes = _fila(base, consulta, pedido)
+
+    repositorio = trabajador.entrenamientos
+    repositorio.latido(pedido)
+    repositorio.cambiar_etapa(pedido, Etapa.EVALUANDO)
+    repositorio.fallar(pedido, "otro error")
+    assert _fila(base, consulta, pedido) == antes  # ninguna de las tres cambió nada
+
+    repositorio.terminar(pedido, Activacion.ACTIVADO)
+    despues = _fila(base, consulta, pedido)
+    # Sigue fallido, pero el pedido avisa que el trabajador terminó y con qué activación.
+    assert {**despues, "error": None} == {**antes, "error": None}
+    assert despues["error"].startswith("abandonado Después de eso el trabajador terminó igual")
+    assert "activación: activado" in despues["error"]

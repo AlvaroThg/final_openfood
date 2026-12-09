@@ -5,7 +5,7 @@
 // muestra lo que respondió, con el mensaje que pidió el docente.
 import { AnimatePresence, motion } from "motion/react";
 import { CircleCheck, Copy, FileSpreadsheet, FileWarning, Send, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DragEvent } from "react";
 
 import { SoloAdmin } from "@/components/armazon";
@@ -278,7 +278,7 @@ function FilasRechazadas({ carga }: { carga: Carga }) {
         ))}
       </div>
       {!filas.datos ? (
-        <Esqueleto className="h-48" />
+        filas.error ? <Aviso tipo="error">{mensajeDeError(filas.error)}</Aviso> : <Esqueleto className="h-48" />
       ) : filas.datos.total === 0 ? (
         <Vacio icono={<CircleCheck className="size-6" />} titulo="Ninguna fila rechazada">
           Todas las filas de este archivo se cargaron.
@@ -319,6 +319,11 @@ function Contenido() {
   const [elegida, setElegida] = useState<Carga | null>(null);
   const [pagina, setPagina] = useState(1);
   const cargas = useConsulta<Pagina<Carga>>(`${RUTAS.entrenamiento}/cargas?pagina=${pagina}&por_pagina=10`);
+  // La subida termina después: debe recargar la página de cargas vigente, no la de cuando empezó.
+  const recargarCargas = useRef(cargas.recargar);
+  useEffect(() => {
+    recargarCargas.current = cargas.recargar;
+  }, [cargas.recargar]);
   const resumen = useConsulta<ResumenDeDatos>(`${RUTAS.entrenamiento}/datos/resumen`);
   // Si no se subió nada en esta visita, se muestra la carga más reciente.
   const reciente = ultima ?? cargas.datos?.elementos[0] ?? null;
@@ -342,7 +347,7 @@ function Contenido() {
               void cargas.recargar();
               void resumen.recargar();
             }}
-            alFallar={() => void cargas.recargar()}
+            alFallar={() => void recargarCargas.current()}
           />
           <AnimatePresence>
             {reciente && (
@@ -394,7 +399,15 @@ function Contenido() {
       <Tarjeta className="mt-6">
         <TituloDeSeccion titulo="Historial de cargas" descripcion="Haz clic en una carga para ver sus filas no cargadas." />
         {!cargas.datos ? (
-          <Esqueleto className="h-40" />
+          cargas.error ? (
+            <Aviso tipo="error" titulo={mensajeDeError(cargas.error)}>
+              <Boton variante="secundario" className="mt-2" onClick={() => void cargas.recargar()}>
+                Reintentar
+              </Boton>
+            </Aviso>
+          ) : (
+            <Esqueleto className="h-40" />
+          )
         ) : cargas.datos.total === 0 ? (
           <Vacio icono={<FileSpreadsheet className="size-6" />} titulo="Aún no hay cargas">
             Empieza con <code>datos/01_carga_inicial.csv</code>.

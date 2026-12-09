@@ -78,6 +78,6 @@ Si el trabajador se queda sin memoria, muere solo ese contenedor: la predicción
 | `docker compose up` pide variables | Falta el `.env`: `python scripts/init_env.py` |
 | Al recargar la página se pierde la sesión | El navegador rechaza cookies `Secure` en `http://`. Pon `COOKIE_SEGURA=false` en `.env` y `docker compose up -d auth_service` |
 | **Predecir** dice que no hay un modelo activo | Falta el primer entrenamiento, o el modelo fue rechazado por la política de calidad (ver **Modelos**) |
-| `ia_backend` no queda sano (`MODELO_NO_CARGADO`) | El modelo activo no pasó la verificación (hash, librerías o muestra de control). Activa otro desde **Modelos** |
+| `ia_backend` no queda sano (`MODELO_NO_CARGADO`) | El modelo activo no pasó la verificación (hash, librerías o muestra de control). El frontend espera a que `ia_backend` esté sano, así que primero arráncalo sin esperar: `docker compose up -d --no-deps frontend`. Después activa otro modelo desde **Modelos** |
 | La carga de un CSV falla con `ARCHIVO_RECHAZADO` | Faltan columnas obligatorias o el archivo no está en UTF-8. El motivo exacto aparece en la interfaz |
 | `localhost:3000` abre otra aplicación | Otro programa usa el puerto. Usa `127.0.0.1:3000` o cambia `PUERTO_FRONTEND` en `.env` |

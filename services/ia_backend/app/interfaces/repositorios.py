@@ -40,8 +40,12 @@ class RepositorioDeModelos(ABC):
         """Métricas completas, decisión de calidad e historial de estados."""
 
     @abstractmethod
-    def activar(self, modelo_id: int, quien: Identidad) -> int | None:
-        """En una transacción: archiva el activo actual y activa este. Devuelve el anterior."""
+    def activar(self, modelo_id: int, quien: Identidad) -> tuple[int | None, FichaDeModelo]:
+        """En una transacción: archiva el activo actual y activa este.
+
+        Devuelve el id del anterior y la ficha ya activa, leída en la misma transacción: si
+        hubiera que releerla después del commit y esa lectura fallara, la base tendría el
+        modelo nuevo activo y la memoria seguiría con el anterior."""
 
 
 class RepositorioDePredicciones(ABC):

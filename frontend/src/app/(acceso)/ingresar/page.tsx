@@ -11,9 +11,20 @@ import { Aviso, Boton, Campo } from "@/components/ui";
 import { mensajeDeError } from "@/lib/api";
 import { useSesion } from "@/lib/sesion";
 
-/** Solo se aceptan rutas internas, para que ?siguiente= no pueda llevar a otro sitio. */
+/** Solo se aceptan rutas internas, para que ?siguiente= no pueda llevar a otro sitio. La ruta
+ * se resuelve con las reglas de URL del navegador (que convierten "/\otro.com" en
+ * "//otro.com") contra un origen fijo. Se rechaza si sale de ese origen, si la ruta resultante
+ * empieza por "//" (router.replace la tomaría como otro sitio) o si no es una URL válida. */
+const ORIGEN = "http://nutriscore.local";
 function destinoSeguro(valor: string | null): string {
-  return valor && valor.startsWith("/") && !valor.startsWith("//") ? valor : "/panel";
+  if (!valor?.startsWith("/")) return "/panel";
+  try {
+    const destino = new URL(valor, ORIGEN);
+    if (destino.origin !== ORIGEN || destino.pathname.startsWith("//")) return "/panel";
+    return destino.pathname + destino.search + destino.hash;
+  } catch {
+    return "/panel";
+  }
 }
 
 function Formulario() {

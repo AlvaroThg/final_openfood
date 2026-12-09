@@ -15,9 +15,9 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from entrenamiento_nutriscore import (
     GRUPOS_ALIMENTO,
-    LARGO_MAXIMO_CODIGO,
     LARGO_MAXIMO_NOMBRE,
     NUTRIENTE_POR_COLUMNA,
+    PATRON_CODIGO,
     SUBGRUPOS_ALIMENTO,
 )
 
@@ -58,7 +58,7 @@ class DatosDelProducto(BaseModel):
 
     codigo: str | None = Field(
         default=None,
-        pattern=rf"^\d{{1,{LARGO_MAXIMO_CODIGO}}}$",
+        pattern=f"^{PATRON_CODIGO}$",
         description="Código de barras (opcional, solo dígitos)",
     )
     nombre: str | None = Field(default=None, max_length=LARGO_MAXIMO_NOMBRE)

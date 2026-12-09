@@ -4,7 +4,7 @@
 // aunque alguien cambie la URL); el administrador puede pedir las de todos.
 import { motion } from "motion/react";
 import { CircleCheck, CircleX, History, Users } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { ReactNode } from "react";
 
 import { ChipGrado } from "@/components/grados";
@@ -53,11 +53,21 @@ function Interruptor({ activo, alCambiar, children }: { activo: boolean; alCambi
   );
 }
 
-function CeldaReal({ prediccion, alGuardar }: { prediccion: Prediccion; alGuardar: (p: Prediccion) => void }) {
+function CeldaReal({
+  prediccion,
+  propia,
+  alGuardar,
+}: {
+  prediccion: Prediccion;
+  propia: boolean;
+  alGuardar: (p: Prediccion) => void;
+}) {
   const [abierto, setAbierto] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   if (prediccion.nutriscore_real) return <ChipGrado grado={prediccion.nutriscore_real} tamano="sm" />;
+  // Solo quien hizo la predicción puede escribir su resultado real (el backend también lo exige).
+  if (!propia) return <span className="text-tinta-tenue">Pendiente</span>;
 
   async function guardar(g: Grado) {
     try {
@@ -97,7 +107,7 @@ function CeldaReal({ prediccion, alGuardar }: { prediccion: Prediccion; alGuarda
 }
 
 export default function PaginaHistorial() {
-  const { esAdmin } = useSesion();
+  const { esAdmin, usuario } = useSesion();
   const [pagina, setPagina] = useState(1);
   const [todas, setTodas] = useState(false);
   const [pendientes, setPendientes] = useState(false);
@@ -110,9 +120,26 @@ export default function PaginaHistorial() {
   const resumen = useConsulta<ResumenDePredicciones>(`${RUTAS.ia}/predicciones/resumen?todas=${todas && esAdmin}`);
 
   const filas = (lista.datos?.elementos ?? []).map((p) => cambios[p.id] ?? p);
+  // El guardado termina después: debe recargar la consulta de ese momento (página y filtros
+  // actuales), no la que existía al empezar.
+  const recargas = useRef({ lista: lista.recargar, resumen: resumen.recargar });
+  useEffect(() => {
+    recargas.current = { lista: lista.recargar, resumen: resumen.recargar };
+  }, [lista.recargar, resumen.recargar]);
+  // Si la página quedó vacía (por ejemplo, se guardó el último pendiente de la página 2), ir a la
+  // última página que todavía tiene filas.
+  const total = lista.datos?.total;
+  const vacia = lista.datos?.elementos.length === 0;
+  useEffect(() => {
+    if (vacia && total !== undefined && pagina > 1) {
+      setPagina(Math.max(1, Math.ceil(total / POR_PAGINA)));
+    }
+  }, [vacia, total, pagina]);
   const alGuardar = (p: Prediccion) => {
     setCambios((c) => ({ ...c, [p.id]: p }));
-    void resumen.recargar();
+    // Con "solo pendientes" la fila guardada debe salir de la lista y el total cambia.
+    void recargas.current.lista();
+    void recargas.current.resumen();
   };
 
   return (
@@ -194,7 +221,7 @@ export default function PaginaHistorial() {
                       {todas && <td className="max-w-[180px] truncate px-2 py-2.5 text-tinta-suave">{p.usuario_email}</td>}
                       <td className="px-2 py-2.5"><ChipGrado grado={p.nutriscore_ia} tamano="sm" /></td>
                       <td className="px-2 py-2.5 numeros">{porcentaje(p.confianza)}</td>
-                      <td className="px-2 py-2.5"><CeldaReal prediccion={p} alGuardar={alGuardar} /></td>
+                      <td className="px-2 py-2.5"><CeldaReal prediccion={p} propia={p.usuario_id === usuario?.id} alGuardar={alGuardar} /></td>
                       <td className="px-2 py-2.5">
                         {p.acierto === null ? (
                           <span className="text-tinta-tenue">—</span>

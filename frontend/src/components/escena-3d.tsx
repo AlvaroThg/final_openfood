@@ -4,7 +4,8 @@
 // giran a su alrededor. Solo geometrías simples de three.js (sin modelos descargados), menos de
 // 2.000 triángulos. Sigue al puntero con suavidad y se queda quieta si se pide reducir movimiento.
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useMemo, useRef } from "react";
+import { Component, useMemo, useRef } from "react";
+import type { ReactNode } from "react";
 import type { Group, Mesh } from "three";
 
 const COLORES = ["#1a7f45", "#6db33f", "#d4a200", "#e8731c", "#c8321f"];
@@ -78,7 +79,29 @@ function Camara({ quieta }: { quieta: boolean }) {
   return null;
 }
 
+/** Si el navegador no puede crear un contexto WebGL, Canvas lanza un error al pintar. Sin este
+ * límite ese error tiraría toda la portada; con él solo falta la escena (queda el fondo). */
+class SinWebGL extends Component<{ children: ReactNode }, { fallo: boolean }> {
+  state = { fallo: false };
+
+  static getDerivedStateFromError() {
+    return { fallo: true };
+  }
+
+  render() {
+    return this.state.fallo ? null : this.props.children;
+  }
+}
+
 export default function Escena3D({ quieta = false }: { quieta?: boolean }) {
+  return (
+    <SinWebGL>
+      <Escena quieta={quieta} />
+    </SinWebGL>
+  );
+}
+
+function Escena({ quieta }: { quieta: boolean }) {
   return (
     <Canvas
       dpr={[1, 1.75]}
