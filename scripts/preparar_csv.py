@@ -70,41 +70,72 @@ COLUMNAS_KAGGLE = {
 }
 
 TRADUCCION_GRUPOS = {
-    "beverages": "bebidas", "cereals and potatoes": "cereales y papas",
-    "composite foods": "platos preparados", "fat and sauces": "grasas y salsas",
-    "fish meat eggs": "pescados carnes y huevos", "fruits and vegetables": "frutas y verduras",
-    "milk and dairy products": "lacteos", "salty snacks": "snacks salados",
+    "beverages": "bebidas",
+    "cereals and potatoes": "cereales y papas",
+    "composite foods": "platos preparados",
+    "fat and sauces": "grasas y salsas",
+    "fish meat eggs": "pescados carnes y huevos",
+    "fruits and vegetables": "frutas y verduras",
+    "milk and dairy products": "lacteos",
+    "salty snacks": "snacks salados",
     "sugary snacks": "snacks dulces",
 }
 TRADUCCION_SUBGRUPOS = {
-    "artificially sweetened beverages": "bebidas edulcoradas", "fruit juices": "jugos de fruta",
-    "fruit nectars": "nectares de fruta", "non sugared beverages": "bebidas sin azucar",
-    "sweetened beverages": "bebidas azucaradas", "bread": "pan",
-    "breakfast cereals": "cereales de desayuno", "cereals": "cereales", "legumes": "legumbres",
-    "potatoes": "papas", "one dish meals": "platos unicos",
-    "pizza pies and quiche": "pizzas tartas y quiches", "sandwich": "sandwiches",
-    "dressings and sauces": "aderezos y salsas", "fats": "grasas", "eggs": "huevos",
-    "fish and seafood": "pescados y mariscos", "meat": "carnes",
-    "processed meat": "carnes procesadas", "dried fruits": "frutas secas", "fruits": "frutas",
-    "soups": "sopas", "vegetables": "verduras", "cheese": "quesos",
-    "dairy desserts": "postres lacteos", "ice cream": "helados",
-    "milk and yogurt": "leche y yogur", "appetizers": "aperitivos", "nuts": "frutos secos",
+    "artificially sweetened beverages": "bebidas edulcoradas",
+    "fruit juices": "jugos de fruta",
+    "fruit nectars": "nectares de fruta",
+    "non sugared beverages": "bebidas sin azucar",
+    "sweetened beverages": "bebidas azucaradas",
+    "bread": "pan",
+    "breakfast cereals": "cereales de desayuno",
+    "cereals": "cereales",
+    "legumes": "legumbres",
+    "potatoes": "papas",
+    "one dish meals": "platos unicos",
+    "pizza pies and quiche": "pizzas tartas y quiches",
+    "sandwich": "sandwiches",
+    "dressings and sauces": "aderezos y salsas",
+    "fats": "grasas",
+    "eggs": "huevos",
+    "fish and seafood": "pescados y mariscos",
+    "meat": "carnes",
+    "processed meat": "carnes procesadas",
+    "dried fruits": "frutas secas",
+    "fruits": "frutas",
+    "soups": "sopas",
+    "vegetables": "verduras",
+    "cheese": "quesos",
+    "dairy desserts": "postres lacteos",
+    "ice cream": "helados",
+    "milk and yogurt": "leche y yogur",
+    "appetizers": "aperitivos",
+    "nuts": "frutos secos",
     "salty and fatty products": "productos salados y grasos",
-    "biscuits and cakes": "galletas y pasteles", "chocolate products": "chocolates",
-    "pastries": "bolleria", "sweets": "dulces",
+    "biscuits and cakes": "galletas y pasteles",
+    "chocolate products": "chocolates",
+    "pastries": "bolleria",
+    "sweets": "dulces",
 }
 
 
 def leer_kaggle(ruta: Path) -> pd.DataFrame:
     print(f"Leyendo {ruta.name} (puede tardar un minuto)...")
-    tabla = pd.read_csv(ruta, sep="\t", usecols=list(COLUMNAS_KAGGLE), dtype=str,
-                        on_bad_lines="skip", encoding="utf-8")
+    tabla = pd.read_csv(
+        ruta,
+        sep="\t",
+        usecols=list(COLUMNAS_KAGGLE),
+        dtype=str,
+        on_bad_lines="skip",
+        encoding="utf-8",
+    )
     tabla = tabla.rename(columns=COLUMNAS_KAGGLE)
     tabla["codigo"] = tabla["codigo"].str.strip()
     tabla["nutriscore"] = tabla["nutriscore"].str.strip().str.upper()
     tabla["nombre"] = tabla["nombre"].str.strip().str.slice(0, ns.LARGO_MAXIMO_NOMBRE)
-    for columna, traduccion in (("grupo_alimento", TRADUCCION_GRUPOS),
-                                ("subgrupo_alimento", TRADUCCION_SUBGRUPOS)):
+    for columna, traduccion in (
+        ("grupo_alimento", TRADUCCION_GRUPOS),
+        ("subgrupo_alimento", TRADUCCION_SUBGRUPOS),
+    ):
         normalizado = tabla[columna].str.replace(r"[\s_-]+", " ", regex=True)
         normalizado = normalizado.str.strip().str.lower()
         tabla[columna] = normalizado.map(traduccion)  # 'unknown' y vacíos quedan como faltantes
@@ -136,7 +167,8 @@ def elegir_invalidas(crudo: pd.DataFrame, codigos_validos: set[str]) -> pd.DataF
     con_obligatorios = numeros[list(ns.COLUMNAS_OBLIGATORIAS)].notna().all(axis=1)
     fuera_de_rango = pd.concat(
         [(numeros[n.columna] < n.minimo) | (numeros[n.columna] > n.maximo) for n in ns.NUTRIENTES],
-        axis=1).any(axis=1)
+        axis=1,
+    ).any(axis=1)
     imposible = ns.reglas_incumplidas(numeros).any(axis=1)
 
     motivos = {
@@ -148,8 +180,9 @@ def elegir_invalidas(crudo: pd.DataFrame, codigos_validos: set[str]) -> pd.DataF
     elegidas = []
     for motivo, condicion in motivos.items():
         grupo = candidatas[condicion]
-        print(f"  inválidas '{motivo}': {len(grupo):,} disponibles,"
-              f" se toman {INVALIDAS_POR_MOTIVO}")
+        print(
+            f"  inválidas '{motivo}': {len(grupo):,} disponibles, se toman {INVALIDAS_POR_MOTIVO}"
+        )
         elegidas.append(grupo.sample(n=INVALIDAS_POR_MOTIVO, random_state=SEMILLA))
     return pd.concat(elegidas)
 
@@ -184,8 +217,9 @@ def main() -> int:
 
     # Verificación: se valida igual que lo hará el sistema al subir los archivos.
     primera = ns.validar_filas(ns.leer_csv(ruta_inicial), codigos_existentes=set())
-    segunda = ns.validar_filas(ns.leer_csv(ruta_nueva),
-                               codigos_existentes=set(primera.filas_nuevas["codigo"]))
+    segunda = ns.validar_filas(
+        ns.leer_csv(ruta_nueva), codigos_existentes=set(primera.filas_nuevas["codigo"])
+    )
     print("\nCarga 1 →", primera.mensaje())
     print("Carga 2 →", segunda.mensaje())
     esperado = (5_000, 600, 400)
