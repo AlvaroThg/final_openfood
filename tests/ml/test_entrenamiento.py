@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import json
+
 import pytest
 
 import entrenamiento_nutriscore as ml
@@ -32,6 +34,20 @@ def test_guardar_y_cargar_predice_lo_mismo(resultado: ml.ResultadoEntrenamiento)
     validacion = ml.dividir_datos(datos_sinteticos())["validacion"]
     muestra = ml.crear_muestra_control(resultado.pipeline, validacion)
     assert ml.reproduce_muestra_control(cargado, muestra)
+
+
+def test_la_muestra_de_control_guarda_los_numeros_exactos(
+    resultado: ml.ResultadoEntrenamiento,
+) -> None:
+    # Regresión: to_json redondeaba a 10 cifras y un reentrenamiento real no reproducía su
+    # muestra (0.0299999999999999 se guardaba como 0.03), así que ia_backend no lo activaba.
+    validacion = ml.dividir_datos(datos_sinteticos())["validacion"].copy()
+    validacion["sal_g"] = 0.0299999999999999
+    validacion["grupo_alimento"] = None
+    muestra = json.loads(json.dumps(ml.crear_muestra_control(resultado.pipeline, validacion)))
+    assert {fila["sal_g"] for fila in muestra["entradas"]} == {0.0299999999999999}
+    assert {fila["grupo_alimento"] for fila in muestra["entradas"]} == {None}
+    assert ml.reproduce_muestra_control(resultado.pipeline, muestra)
 
 
 def test_no_carga_un_modelo_alterado(resultado: ml.ResultadoEntrenamiento) -> None:

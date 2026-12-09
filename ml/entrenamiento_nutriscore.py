@@ -1055,8 +1055,15 @@ def crear_muestra_control(pipeline: Pipeline, validacion: pd.DataFrame) -> dict[
     en el servicio de predicción, se comprueba que reproduce exactamente estos resultados."""
     muestra = validacion.sample(n=min(FILAS_MUESTRA_CONTROL, len(validacion)), random_state=SEMILLA)
     entradas = muestra[list(COLUMNAS_ENTRADA)]
+    # Los números se guardan exactos. to_json los redondea a 10 cifras (0.0299999999999999 pasa a
+    # 0.03), y un valor justo en el corte de un árbol cambia la probabilidad: el modelo dejaba de
+    # reproducir su propia muestra y ia_backend se negaba a activarlo.
+    registros = [
+        {columna: None if pd.isna(valor) else valor for columna, valor in fila.items()}
+        for fila in entradas.to_dict(orient="records")
+    ]
     return {
-        "entradas": json.loads(entradas.to_json(orient="records")),
+        "entradas": registros,
         "probabilidades": pipeline.predict_proba(entradas).round(6).tolist(),
     }
 
