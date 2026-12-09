@@ -119,6 +119,11 @@ def test_avisa_las_columnas_que_no_usa() -> None:
             (ENCABEZADO + ",codigo\n111,X,A,300,1,0.5,2,3,0.1,222").encode(),
             "Columnas repetidas en el encabezado: codigo",
         ),
+        (
+            # Con una línea vacía antes: pandas la salta y usa el encabezado siguiente.
+            ("\n" + ENCABEZADO + ",codigo\n111,X,A,300,1,0.5,2,3,0.1,222").encode(),
+            "Columnas repetidas en el encabezado: codigo",
+        ),
     ],
 )
 def test_un_archivo_que_no_se_puede_procesar(contenido: bytes, mensaje: str) -> None:

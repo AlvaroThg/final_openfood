@@ -24,7 +24,6 @@ Los servicios del sistema importan estas mismas funciones (no hay una segunda co
 from __future__ import annotations
 
 import argparse
-import csv
 import hashlib
 import io
 import json
@@ -315,17 +314,28 @@ def leer_csv(origen: bytes | str | Path) -> pd.DataFrame:
         ) from error
     primera_linea = texto.split("\n", 1)[0]
     separador = ";" if primera_linea.count(";") > primera_linea.count(",") else ","
-    # Columnas repetidas, revisadas en el encabezado original: pandas renombra la segunda
-    # aparición ("codigo.1") y la validación seguiría con la primera sin avisar.
-    encabezado = next(csv.reader(io.StringIO(texto), delimiter=separador), [])
-    apariciones = Counter(columna.strip().lower() for columna in encabezado)
-    repetidas = sorted(columna for columna, veces in apariciones.items() if veces > 1)
-    if repetidas:
-        raise ArchivoInvalidoError(f"Columnas repetidas en el encabezado: {', '.join(repetidas)}")
     try:
+        # El encabezado se lee aparte, sin que pandas lo use como encabezado: así se ven los
+        # nombres tal como vienen (pandas renombraría una segunda "codigo" a "codigo.1") y se
+        # saltan las mismas líneas vacías iniciales que salta la lectura completa.
+        encabezado = pd.read_csv(
+            io.StringIO(texto),
+            sep=separador,
+            header=None,
+            nrows=1,
+            dtype=str,
+            keep_default_na=False,
+        )
         tabla = pd.read_csv(io.StringIO(texto), sep=separador, dtype=str, keep_default_na=False)
     except (pd.errors.ParserError, ValueError) as error:
         raise ArchivoInvalidoError(f"No se pudo leer como CSV: {error}") from error
+    apariciones = Counter(str(c).strip().lower() for c in encabezado.iloc[0])
+    repetidas = sorted(columna for columna, veces in apariciones.items() if veces > 1)
+    if repetidas:
+        # El motivo se guarda y se muestra: se acota a unos pocos nombres cortos.
+        muestra = ", ".join(columna[:40] for columna in repetidas[:5])
+        resto = f" y {len(repetidas) - 5} más" if len(repetidas) > 5 else ""
+        raise ArchivoInvalidoError(f"Columnas repetidas en el encabezado: {muestra}{resto}")
     tabla.columns = [str(columna).strip().lower() for columna in tabla.columns]
     faltantes = [
         c

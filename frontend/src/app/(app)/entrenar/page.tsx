@@ -127,7 +127,8 @@ function Progreso({ entrenamiento }: { entrenamiento: Entrenamiento }) {
         )}
         {fallido && (
           <Aviso tipo="error" titulo="El entrenamiento falló" className="mt-6">
-            {entrenamiento.error ?? "Error sin detalle."} El modelo activo no cambió.
+            {entrenamiento.error ?? "Error sin detalle."} Revisa en Modelos cuál quedó activo antes de
+            volver a pedirlo.
           </Aviso>
         )}
       </AnimatePresence>

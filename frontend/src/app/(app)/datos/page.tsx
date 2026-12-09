@@ -5,7 +5,7 @@
 // muestra lo que respondió, con el mensaje que pidió el docente.
 import { AnimatePresence, motion } from "motion/react";
 import { CircleCheck, Copy, FileSpreadsheet, FileWarning, Send, Upload, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { DragEvent } from "react";
 
 import { SoloAdmin } from "@/components/armazon";
@@ -319,6 +319,11 @@ function Contenido() {
   const [elegida, setElegida] = useState<Carga | null>(null);
   const [pagina, setPagina] = useState(1);
   const cargas = useConsulta<Pagina<Carga>>(`${RUTAS.entrenamiento}/cargas?pagina=${pagina}&por_pagina=10`);
+  // La subida termina después: debe recargar la página de cargas vigente, no la de cuando empezó.
+  const recargarCargas = useRef(cargas.recargar);
+  useEffect(() => {
+    recargarCargas.current = cargas.recargar;
+  }, [cargas.recargar]);
   const resumen = useConsulta<ResumenDeDatos>(`${RUTAS.entrenamiento}/datos/resumen`);
   // Si no se subió nada en esta visita, se muestra la carga más reciente.
   const reciente = ultima ?? cargas.datos?.elementos[0] ?? null;
@@ -342,7 +347,7 @@ function Contenido() {
               void cargas.recargar();
               void resumen.recargar();
             }}
-            alFallar={() => void cargas.recargar()}
+            alFallar={() => void recargarCargas.current()}
           />
           <AnimatePresence>
             {reciente && (
