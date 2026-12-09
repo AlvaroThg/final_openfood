@@ -81,7 +81,7 @@ Por esta separación, las pruebas pueden armar cada servicio contra la base de p
 1. El admin sube el archivo desde **Datos**. El proxy lo reenvía como `text/csv` a `POST /api/entrenamiento/cargas` (hasta 64 MB).
 2. `retrain_api` lee el archivo y, con `validar_filas`, clasifica cada fila:
    - **inválida**: falta un dato obligatorio, un valor está fuera de su rango o los nutrientes son imposibles;
-   - **duplicada**: el código de barras ya está en la base, o se repite dentro del mismo archivo;
+   - **duplicada**: el código de barras ya se cargó en un CSV anterior, o se repite dentro del mismo archivo (los códigos escritos en predicciones no cuentan);
    - **nueva**: todo lo demás.
 3. En una sola transacción guarda la carga en `cargas_csv`, las filas nuevas en `productos` y las rechazadas, con su motivo, en `filas_rechazadas`. El archivo no se guarda.
 4. Responde con los contadores y el mensaje: *Se enviaron N filas para carga: se cargaron X filas exitosamente, Y filas no fueron cargadas por duplicidad y Z eran inválidas.*
