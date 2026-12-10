@@ -1,14 +1,20 @@
 # Datos de la demo
 
-Dos archivos CSV listos para subir desde la interfaz (**Datos → Cargar CSV**), en este orden:
+El dataset limpio partido en tres: **60 %, 30 % y 10 %**. Se suben desde la interfaz
+(**Datos → Cargar CSV**) en este orden, entrenando después de cada uno para ver cómo cambian las
+métricas con más datos:
 
 | Archivo | Filas | Qué pasa al subirlo |
 |---|---|---|
-| `01_carga_inicial.csv` | 247.684 | Todas son nuevas. Con ellas se hace el primer entrenamiento. |
-| `02_carga_nueva.csv` | 6.000 | 5.000 nuevas · 600 duplicadas · 400 inválidas |
+| `01_parte_60.csv` | 151.610 | Todas son nuevas. Con ellas se hace el primer entrenamiento. |
+| `02_parte_30.csv` | 76.606 | 75.806 nuevas · 600 duplicadas · 200 inválidas |
+| `03_parte_10.csv` | 26.068 | 25.268 nuevas · 600 duplicadas · 200 inválidas |
 
-Después de las dos cargas la base tiene **252.684 productos** (el dataset completo ya limpio).
-Si se vuelve a subir `02_carga_nueva.csv`, no entra nada nuevo: 5.600 duplicadas y 400 inválidas.
+Después de las tres cargas la base tiene **252.684 productos** (el dataset completo ya limpio).
+Las duplicadas de cada parte son 500 productos de partes anteriores y 100 repetidos dentro del mismo
+archivo. Las inválidas son productos reales que la limpieza descartó: 50 sin Nutri-Score, 50 sin un
+nutriente obligatorio, 50 con datos imposibles y 50 fuera de rango.
+Si se vuelve a subir una parte, no entra nada nuevo: todas sus filas válidas salen duplicadas.
 
 ## Columnas
 

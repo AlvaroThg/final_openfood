@@ -40,15 +40,23 @@ Más detalle: [arquitectura](docs/arquitectura.md) · [seguridad](docs/seguridad
 
 ## Resultados
 
-Entrenados con la carga inicial (247.684 productos; 70 % entrenamiento, 15 % validación y 15 % prueba, separados por código de barras):
+El dataset limpio (252.684 productos) se sube en tres partes: 60 %, 30 % y 10 %. Comparación de algoritmos con la primera parte (151.610 productos; 70 % entrenamiento, 15 % validación y 15 % prueba, separados por código de barras):
 
 | Modelo | F1 macro validación | F1 macro prueba | Tamaño | Política qp-2 |
 |---|---|---|---|---|
-| **LightGBM** | **0,978** | **0,978** | 5,9 MB | Aprobado |
-| Árbol de decisión | 0,920 | 0,921 | 0,2 MB | Aprobado |
-| Random Forest | 0,888 | 0,890 | 46,5 MB | Rechazado: F1 bajo 0,90, clases B y C bajo 0,85 y más de 20 MB |
+| **LightGBM** | **0,975** | **0,974** | 5,9 MB | Aprobado |
+| Árbol de decisión | 0,905 | 0,908 | 0,2 MB | Rechazado: precisión de B 0,828, bajo 0,85 |
+| Random Forest | 0,883 | 0,883 | 35,3 MB | Rechazado: F1 bajo 0,90, clases B y C bajo 0,85 y más de 20 MB |
 
-La métrica principal es el **F1 macro**: da el mismo peso a las cinco clases aunque tengan distinta cantidad de productos. Fuente: [docs/resultados/metricas_modelos.json](docs/resultados/metricas_modelos.json).
+LightGBM reentrenado después de cada parte:
+
+| Datos | Productos | F1 macro validación | F1 macro prueba |
+|---|---|---|---|
+| 60 % | 151.610 | 0,975 | 0,974 |
+| 60 % + 30 % | 227.416 | 0,978 | 0,978 |
+| 60 % + 30 % + 10 % | 252.684 | 0,979 | 0,978 |
+
+La métrica principal es el **F1 macro**: da el mismo peso a las cinco clases aunque tengan distinta cantidad de productos. Fuentes: [docs/resultados/metricas_modelos.json](docs/resultados/metricas_modelos.json) y [docs/resultados/evolucion_metricas.json](docs/resultados/evolucion_metricas.json).
 
 ## Estructura
 
@@ -63,7 +71,7 @@ services/
   retrain_service/app/           API de cargas y entrenamientos
   retrain_service/trabajador/    bucle de la cola, entrenamiento y activación
 frontend/                        Next.js 16 (App Router)
-datos/                           los dos CSV de la demo
+datos/                           los tres CSV de la demo (60 %, 30 % y 10 %)
 tests/                           ml · db · auth · ia · entrenamiento · comun · contratos · e2e
 docs/                            documentación, ADR, Swagger exportado y esquema SQL
 scripts/                         init_env · preparar_csv · export_openapi · backup y restore · probar_e2e

@@ -124,8 +124,8 @@ function PrimerosPasos({ datos, salud }: { datos: ResumenDeDatos | null; salud: 
   const hayModelo = Boolean(salud?.modelo_activo);
   const pasos = [
     {
-      titulo: "Sube el CSV inicial",
-      texto: "datos/01_carga_inicial.csv: 247.684 productos con su Nutri-Score real.",
+      titulo: "Sube la primera parte",
+      texto: "datos/01_parte_60.csv: el 60 % del dataset, 151.610 productos con su Nutri-Score real.",
       listo: hayDatos,
       href: "/datos",
       icono: <Upload className="size-5" />,

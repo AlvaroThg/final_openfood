@@ -15,12 +15,13 @@ Cómo entra un dato, cómo se entrena, evalúa, aprueba y activa un modelo. Todo
 | Coherencia | Grasas saturadas o trans > grasas totales; azúcares > carbohidratos; grasas + carbohidratos + proteínas + sal > 105 g. La fila se descarta. |
 | Duplicados | Por código de barras; se conserva la última aparición. |
 
-**Carga en el sistema.** El admin sube el CSV desde la interfaz y `validar_filas` clasifica cada fila con las mismas reglas de obligatorios, rangos y coherencia (sección 2 del script), con una diferencia: en la preparación un valor fuera de rango pasa a faltante (si el nutriente es obligatorio, la fila se descarta después por faltarle; si es opcional, la fila sigue si pasa los demás filtros), mientras que en la carga ese valor hace **inválida** la fila completa, aunque el nutriente sea opcional. Hay dos diferencias más del mismo tipo: un texto que no es número (`fibra_g = abc`) en la preparación pasa a faltante y en la carga invalida la fila, y la coma decimal (`3,5`) solo la acepta la carga (la preparación la toma como faltante). La carga no corrige datos: los rechaza con su motivo. Las inválidas no se cargan y quedan con su motivo; las duplicadas (código ya cargado o repetido en el archivo) tampoco. El resultado de la demo:
+**Carga en el sistema.** El admin sube el CSV desde la interfaz y `validar_filas` clasifica cada fila con las mismas reglas de obligatorios, rangos y coherencia (sección 2 del script), con una diferencia: en la preparación un valor fuera de rango pasa a faltante (si el nutriente es obligatorio, la fila se descarta después por faltarle; si es opcional, la fila sigue si pasa los demás filtros), mientras que en la carga ese valor hace **inválida** la fila completa, aunque el nutriente sea opcional. Hay dos diferencias más del mismo tipo: un texto que no es número (`fibra_g = abc`) en la preparación pasa a faltante y en la carga invalida la fila, y la coma decimal (`3,5`) solo la acepta la carga (la preparación la toma como faltante). La carga no corrige datos: los rechaza con su motivo. Las inválidas no se cargan y quedan con su motivo; las duplicadas (código ya cargado o repetido en el archivo) tampoco. El resultado de la demo, con el dataset limpio partido en 60 %, 30 % y 10 % (`scripts/preparar_csv.py`):
 
 | Archivo | Enviadas | Nuevas | Duplicadas | Inválidas |
 |---|---|---|---|---|
-| `01_carga_inicial.csv` | 247.684 | 247.684 | 0 | 0 |
-| `02_carga_nueva.csv` | 6.000 | 5.000 | 600 | 400 |
+| `01_parte_60.csv` | 151.610 | 151.610 | 0 | 0 |
+| `02_parte_30.csv` | 76.606 | 75.806 | 600 | 200 |
+| `03_parte_10.csv` | 26.068 | 25.268 | 600 | 200 |
 
 **Datos de entrenamiento.** Todas las filas de `productos` con `nutriscore_real`: las de los CSV y las predicciones a las que un usuario les escribió el resultado real. El admin puede elegir *solo CSV*.
 
@@ -61,7 +62,7 @@ Exactitud, precisión, recall y F1 por clase y macro, matriz de confusión y F1 
 | Paridad | Predice igual después de guardarlo y volver a cargarlo | Bloqueante |
 | F1 por grupo de alimento | ≥ 0,80 | Advertencia, no bloquea |
 
-**Por qué estos umbrales.** `qp-1` (F1 ≥ 0,80 y 0,70 por clase) resultó demasiado permisiva con los datos reales. En `qp-2`, el suelo de F1 queda en 0,90 porque el árbol de decisión, la línea base más simple, obtuvo 0,921 en la versión 1 (0,920 con la carga inicial actual): un modelo de producción debe ser al menos tan bueno como ella. El mínimo por clase (0,85) sale de la peor clase de esa línea base (precisión de B: 0,861 en la versión 1 y 0,863 ahora). Un cambio de umbral crea una versión nueva de la política; cada modelo guarda con cuál fue evaluado.
+**Por qué estos umbrales.** `qp-1` (F1 ≥ 0,80 y 0,70 por clase) resultó demasiado permisiva con los datos reales. En `qp-2`, el suelo de F1 queda en 0,90 porque el árbol de decisión, la línea base más simple, obtuvo 0,921 en la versión 1: un modelo de producción debe ser al menos tan bueno como ella. El mínimo por clase (0,85) sale de la peor clase de esa línea base (precisión de B: 0,861 en la versión 1). Con la primera parte de la demo (60 %), el árbol obtiene F1 0,905 pero precisión de B 0,828, así que la política lo rechaza. Un cambio de umbral crea una versión nueva de la política; cada modelo guarda con cuál fue evaluado.
 
 **Ningún modelo se aprueba por una sola métrica:** tiene que cumplir todos los criterios bloqueantes.
 
@@ -83,22 +84,34 @@ candidato → evaluando → aprobado → activo ⇄ archivado
 - Antes de cargarlo, `ia_backend` comprueba el hash (`joblib` ejecuta código al deserializar), que las versiones de las librerías sean idénticas y que el modelo reproduzca la muestra de control. Si algo falla, el modelo no se usa.
 - Cada predicción guarda el `modelo_id` exacto que la hizo.
 
-## 8. Resultados con la carga inicial
+## 8. Resultados
+
+**Comparación de algoritmos con la primera parte** (`01_parte_60.csv`, 151.610 productos):
 
 | Modelo | F1 macro validación | F1 macro prueba | Tamaño | Tiempo de entrenamiento | `qp-2` |
 |---|---|---|---|---|---|
-| **LightGBM** | **0,978** | **0,978** | 5,9 MB | 18,5 s | Aprobado |
-| Árbol de decisión | 0,920 | 0,921 | 0,2 MB | 3,0 s | Aprobado |
-| Random Forest | 0,888 | 0,890 | 46,5 MB | 12,2 s | Rechazado |
+| **LightGBM** | **0,975** | **0,974** | 5,9 MB | 13,1 s | Aprobado |
+| Árbol de decisión | 0,905 | 0,908 | 0,2 MB | 2,0 s | Rechazado (precisión de B 0,828) |
+| Random Forest | 0,883 | 0,883 | 35,3 MB | 8,0 s | Rechazado |
 
-Detalle por clase y matrices de confusión: [docs/resultados/metricas_modelos.json](resultados/metricas_modelos.json). Ficha del modelo: [docs/model_card.md](model_card.md).
+**Evolución al sumar las partes** (LightGBM con los valores por defecto, reentrenado con los datos acumulados):
+
+| Datos | Productos | Entrenamiento / validación / prueba | F1 macro validación | F1 macro prueba | Exactitud validación |
+|---|---|---|---|---|---|
+| 60 % | 151.610 | 106.195 / 22.813 / 22.602 | 0,975 | 0,974 | 0,976 |
+| 60 % + 30 % | 227.416 | 159.318 / 34.250 / 33.848 | 0,978 | 0,978 | 0,979 |
+| 60 % + 30 % + 10 % | 252.684 | 177.135 / 37.989 / 37.560 | 0,979 | 0,978 | 0,980 |
+
+Con más datos el F1 sube poco, porque con el 60 % el modelo ya aproxima la fórmula del Nutri-Score (ver la ficha del modelo). Lo que más cambia es el conjunto de validación: crece con cada parte, así que la medición es más estable.
+
+Detalle por clase y matrices de confusión: [docs/resultados/metricas_modelos.json](resultados/metricas_modelos.json) y [docs/resultados/evolucion_metricas.json](resultados/evolucion_metricas.json). Ficha del modelo: [docs/model_card.md](model_card.md).
 
 ## 9. Reproducir fuera de la plataforma
 
 ```bash
 pip install -e "ml[dev]"
-python ml/entrenamiento_nutriscore.py --csv datos/01_carga_inicial.csv              # LightGBM
-python ml/entrenamiento_nutriscore.py --csv datos/01_carga_inicial.csv --comparar   # los tres
+python ml/entrenamiento_nutriscore.py --csv datos/01_parte_60.csv              # LightGBM
+python ml/entrenamiento_nutriscore.py --csv datos/01_parte_60.csv --comparar   # los tres
 ```
 
 Valida el CSV con las mismas reglas, divide, entrena, imprime las métricas y la decisión de la política, y guarda el modelo y sus métricas en `resultados/` (fuera de git).

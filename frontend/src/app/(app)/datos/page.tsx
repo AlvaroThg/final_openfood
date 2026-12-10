@@ -410,7 +410,7 @@ function Contenido() {
           )
         ) : cargas.datos.total === 0 ? (
           <Vacio icono={<FileSpreadsheet className="size-6" />} titulo="Aún no hay cargas">
-            Empieza con <code>datos/01_carga_inicial.csv</code>.
+            Empieza con <code>datos/01_parte_60.csv</code>, el 60 % del dataset.
           </Vacio>
         ) : (
           <div className="-mx-2 overflow-x-auto">

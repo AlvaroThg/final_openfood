@@ -20,10 +20,11 @@ Cuando `docker compose ps` muestre todos los servicios `healthy`, abre **http://
 ## 2. Primer entrenamiento (la base empieza vacía)
 
 1. Inicia sesión con `ADMIN_EMAIL` (por defecto `docente@nutriscore.local`) y la contraseña del paso 1.
-2. Ve a **Datos** y sube `datos/01_carga_inicial.csv` (247.684 productos).
+2. Ve a **Datos** y sube `datos/01_parte_60.csv` (151.610 productos, el 60 % del dataset).
 3. Ve a **Entrenar**, elige LightGBM y pulsa **Entrenar**. La pantalla muestra cada etapa mientras avanza.
 4. Si el modelo aprueba la política de calidad, se activa solo y ya se puede **Predecir**.
-5. Sube `datos/02_carga_nueva.csv` para ver el mensaje de carga: *se cargaron 5.000 filas exitosamente, 600 filas no fueron cargadas por duplicidad y 400 eran inválidas*.
+5. Sube `datos/02_parte_30.csv` (el 30 %). El mensaje de carga dice: *se cargaron 75.806 filas exitosamente, 600 filas no fueron cargadas por duplicidad y 200 eran inválidas*. Vuelve a **Entrenar** y compara las métricas en **Modelos**.
+6. Sube `datos/03_parte_10.csv` (el 10 % restante: 25.268 nuevas, 600 duplicadas y 200 inválidas) y entrena otra vez.
 
 ## 3. Ver la base de datos con TablePlus
 

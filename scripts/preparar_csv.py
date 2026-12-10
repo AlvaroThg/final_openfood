@@ -1,13 +1,15 @@
-"""Arma los dos CSV de la demo a partir del archivo original de Kaggle (Open Food Facts).
+"""Arma los tres CSV de la demo a partir del archivo original de Kaggle (Open Food Facts).
 
     python scripts/preparar_csv.py data/raw/en.openfoodfacts.org.products.tsv
 
-Resultado (carpeta datos/):
+Resultado (carpeta datos/): el dataset limpio partido en 60 %, 30 % y 10 %, para subirlo por
+partes y ver cómo cambian las métricas al reentrenar con más datos.
 
-    01_carga_inicial.csv   247.684 productos válidos: el primer entrenamiento
-    02_carga_nueva.csv       6.000 filas: 5.000 nuevas, 600 duplicadas y 400 inválidas
+    01_parte_60.csv   151.610 filas: todas nuevas (el primer entrenamiento)
+    02_parte_30.csv    76.606 filas: 75.806 nuevas, 600 duplicadas y 200 inválidas
+    03_parte_10.csv    26.068 filas: 25.268 nuevas, 600 duplicadas y 200 inválidas
 
-Al subir los dos archivos en orden, la base de datos queda con 252.684 productos, que es el
+Al subir los tres archivos en orden, la base de datos queda con 252.684 productos, que es el
 dataset completo después de la limpieza.
 
 Limpieza (las mismas decisiones del informe CRISP-ML(Q)):
@@ -17,9 +19,10 @@ Limpieza (las mismas decisiones del informe CRISP-ML(Q)):
 4. Se descartan las filas físicamente imposibles (reglas de coherencia).
 5. Si un código se repite, se conserva su última aparición.
 
-Las 400 filas inválidas del segundo archivo NO son inventadas: son productos reales de Open
-Food Facts que la limpieza descartó (100 sin Nutri-Score, 100 sin un nutriente obligatorio,
-100 con datos imposibles y 100 con valores fuera de rango).
+En las partes 2 y 3, las duplicadas son 500 productos de partes anteriores y 100 repetidos dentro
+del mismo archivo. Las 200 inválidas de cada una NO son inventadas: son productos reales de Open
+Food Facts que la limpieza descartó (50 sin Nutri-Score, 50 sin un nutriente obligatorio, 50 con
+datos imposibles y 50 con valores fuera de rango), distintos en cada archivo.
 """
 
 from __future__ import annotations
@@ -27,7 +30,6 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
-import numpy as np
 import pandas as pd
 
 RAIZ = Path(__file__).resolve().parents[1]
@@ -37,10 +39,10 @@ import entrenamiento_nutriscore as ns  # noqa: E402  (después de agregar ml/ al
 
 CARPETA_SALIDA = RAIZ / "datos"
 SEMILLA = 42
-PRODUCTOS_RESERVADOS = 5_000  # llegan recién en la segunda carga
+PROPORCIONES = (0.6, 0.3, 0.1)  # lo que pidió el docente: el dataset en tres partes
 DUPLICADAS_DE_LA_BASE = 500
 REPETIDAS_EN_EL_ARCHIVO = 100
-INVALIDAS_POR_MOTIVO = 100
+INVALIDAS_POR_MOTIVO = 50  # solo hay 199 reales sin un nutriente obligatorio
 
 # Nombre de cada columna en el TSV de Kaggle → nombre en español del proyecto.
 COLUMNAS_KAGGLE = {
@@ -157,8 +159,10 @@ def limpiar(crudo: pd.DataFrame) -> pd.DataFrame:
     return tabla.reset_index(drop=True)
 
 
-def elegir_invalidas(crudo: pd.DataFrame, codigos_validos: set[str]) -> pd.DataFrame:
-    """100 productos reales por cada motivo de rechazo, que no estén entre los válidos."""
+def elegir_invalidas(
+    crudo: pd.DataFrame, codigos_validos: set[str], partes: int
+) -> list[pd.DataFrame]:
+    """Para cada parte, 50 productos reales por motivo de rechazo, sin repetir entre partes."""
     candidatas = crudo[crudo["codigo"].notna() & ~crudo["codigo"].isin(codigos_validos)]
     candidatas = candidatas[candidatas["codigo"].str.fullmatch(r"\d{1,40}")]
     candidatas = candidatas.drop_duplicates(subset="codigo")
@@ -177,14 +181,18 @@ def elegir_invalidas(crudo: pd.DataFrame, codigos_validos: set[str]) -> pd.DataF
         "datos imposibles": con_grado & con_obligatorios & ~fuera_de_rango & imposible,
         "fuera de rango": con_grado & fuera_de_rango,
     }
-    elegidas = []
+    por_parte: list[list[pd.DataFrame]] = [[] for _ in range(partes)]
+    tomadas: set[str] = set()  # un producto puede incumplir varias reglas: no se usa dos veces
     for motivo, condicion in motivos.items():
-        grupo = candidatas[condicion]
-        print(
-            f"  inválidas '{motivo}': {len(grupo):,} disponibles, se toman {INVALIDAS_POR_MOTIVO}"
-        )
-        elegidas.append(grupo.sample(n=INVALIDAS_POR_MOTIVO, random_state=SEMILLA))
-    return pd.concat(elegidas)
+        grupo = candidatas[condicion & ~candidatas["codigo"].isin(tomadas)]
+        cantidad = INVALIDAS_POR_MOTIVO * partes
+        print(f"  inválidas '{motivo}': {len(grupo):,} disponibles, se toman {cantidad}")
+        elegidas = grupo.sample(n=cantidad, random_state=SEMILLA)
+        tomadas.update(elegidas["codigo"])
+        for i in range(partes):
+            desde = i * INVALIDAS_POR_MOTIVO
+            por_parte[i].append(elegidas.iloc[desde : desde + INVALIDAS_POR_MOTIVO])
+    return [pd.concat(grupos) for grupos in por_parte]
 
 
 def escribir(tabla: pd.DataFrame, nombre: str) -> Path:
@@ -192,6 +200,14 @@ def escribir(tabla: pd.DataFrame, nombre: str) -> Path:
     tabla[list(ns.COLUMNAS_CSV)].to_csv(ruta, index=False, encoding="utf-8")
     print(f"{nombre}: {len(tabla):,} filas · {ruta.stat().st_size / 1e6:.1f} MB")
     return ruta
+
+
+def partir(validos: pd.DataFrame) -> list[pd.DataFrame]:
+    """Mezcla los productos válidos y los corta en 60 %, 30 % y 10 %."""
+    mezclados = validos.sample(frac=1, random_state=SEMILLA)
+    total = len(mezclados)
+    cortes = [round(total * sum(PROPORCIONES[:i])) for i in range(len(PROPORCIONES) + 1)]
+    return [mezclados.iloc[cortes[i] : cortes[i + 1]] for i in range(len(PROPORCIONES))]
 
 
 def main() -> int:
@@ -203,33 +219,45 @@ def main() -> int:
     validos = limpiar(crudo)
     print(f"Productos válidos después de la limpieza: {len(validos):,}")
 
-    reservados = validos.sample(n=PRODUCTOS_RESERVADOS, random_state=SEMILLA)
-    inicial = validos.drop(reservados.index)
-    duplicadas = inicial.sample(n=DUPLICADAS_DE_LA_BASE, random_state=SEMILLA)
-    repetidas = reservados.sample(n=REPETIDAS_EN_EL_ARCHIVO, random_state=SEMILLA)
-    invalidas = elegir_invalidas(crudo, set(validos["codigo"]))
-    nueva = pd.concat([reservados, duplicadas, repetidas, invalidas])
-    nueva = nueva.sample(frac=1, random_state=SEMILLA)  # mezcla las filas
+    partes = partir(validos)
+    invalidas = elegir_invalidas(crudo, set(validos["codigo"]), partes=len(partes) - 1)
+    archivos = [partes[0]]  # la primera parte va limpia: con ella se entrena el primer modelo
+    for i, nuevas in enumerate(partes[1:]):
+        anteriores = pd.concat(partes[: i + 1])
+        duplicadas = anteriores.sample(n=DUPLICADAS_DE_LA_BASE, random_state=SEMILLA)
+        repetidas = nuevas.sample(n=REPETIDAS_EN_EL_ARCHIVO, random_state=SEMILLA)
+        archivo = pd.concat([nuevas, duplicadas, repetidas, invalidas[i]])
+        archivos.append(archivo.sample(frac=1, random_state=SEMILLA))  # mezcla las filas
 
     CARPETA_SALIDA.mkdir(exist_ok=True)
-    ruta_inicial = escribir(inicial, "01_carga_inicial.csv")
-    ruta_nueva = escribir(nueva, "02_carga_nueva.csv")
+    nombres = [f"{i + 1:02d}_parte_{round(p * 100)}.csv" for i, p in enumerate(PROPORCIONES)]
+    rutas = [escribir(archivo, nombre) for archivo, nombre in zip(archivos, nombres, strict=True)]
 
-    # Verificación: se valida igual que lo hará el sistema al subir los archivos.
-    primera = ns.validar_filas(ns.leer_csv(ruta_inicial), codigos_existentes=set())
-    segunda = ns.validar_filas(
-        ns.leer_csv(ruta_nueva), codigos_existentes=set(primera.filas_nuevas["codigo"])
-    )
-    print("\nCarga 1 →", primera.mensaje())
-    print("Carga 2 →", segunda.mensaje())
-    esperado = (5_000, 600, 400)
-    obtenido = (segunda.cantidad_nuevas, segunda.cantidad_duplicadas, segunda.cantidad_invalidas)
-    if primera.cantidad_nuevas != len(inicial) or obtenido != esperado:
-        print(f"ERROR: se esperaba {esperado} y se obtuvo {obtenido}")
-        return 1
-    total = primera.cantidad_nuevas + segunda.cantidad_nuevas
-    print(f"Total en la base después de las dos cargas: {total:,}")
-    return 0 if np.isclose(total, len(validos)) else 1
+    # Verificación: se valida igual que lo hará el sistema al subir los archivos en orden.
+    en_la_base: set[str] = set()
+    for i, (ruta, nuevas) in enumerate(zip(rutas, partes, strict=True)):
+        resultado = ns.validar_filas(ns.leer_csv(ruta), codigos_existentes=en_la_base)
+        print(f"\nCarga {i + 1} →", resultado.mensaje())
+        esperado = (
+            (len(nuevas), 0, 0)
+            if i == 0
+            else (
+                len(nuevas),
+                DUPLICADAS_DE_LA_BASE + REPETIDAS_EN_EL_ARCHIVO,
+                INVALIDAS_POR_MOTIVO * 4,
+            )
+        )
+        obtenido = (
+            resultado.cantidad_nuevas,
+            resultado.cantidad_duplicadas,
+            resultado.cantidad_invalidas,
+        )
+        if obtenido != esperado:
+            print(f"ERROR: se esperaba {esperado} y se obtuvo {obtenido}")
+            return 1
+        en_la_base |= set(resultado.filas_nuevas["codigo"])
+    print(f"\nTotal en la base después de las {len(rutas)} cargas: {len(en_la_base):,}")
+    return 0 if len(en_la_base) == len(validos) else 1
 
 
 if __name__ == "__main__":
